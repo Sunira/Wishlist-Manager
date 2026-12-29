@@ -104,7 +104,7 @@ class PWM_Ajax {
 		$output = fopen('php://output', 'w');
 
 		// Add CSV headers
-		fputcsv($output, array('Title', 'Category', 'Image URL', 'Product URL', 'Price', 'Reason', 'Created At'));
+		fputcsv($output, array('Title', 'Category', 'Image URL', 'Product URL', 'Price', 'Reason', 'Created At'), ',', '"', '');
 
 		// Add data rows
 		foreach ($items as $item) {
@@ -116,7 +116,7 @@ class PWM_Ajax {
 				$item->price,
 				wp_strip_all_tags($item->reason),
 				$item->created_at
-			));
+			), ',', '"', '');
 		}
 
 		fclose($output);
