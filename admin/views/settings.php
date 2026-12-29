@@ -373,10 +373,10 @@ $categories = $db->get_categories();
 			<h2><?php _e('Export Data', 'personal-wishlist-manager'); ?></h2>
 			<p><?php _e('Export your wishlist items to CSV or JSON format.', 'personal-wishlist-manager'); ?></p>
 			<p>
-				<a href="<?php echo esc_url(add_query_arg(array('pwm_export' => 'csv', 'nonce' => wp_create_nonce('pwm_export')), admin_url('admin-ajax.php'))); ?>" class="button button-secondary">
+				<a href="<?php echo esc_url(add_query_arg(array('action' => 'pwm_export_csv', 'pwm_export' => 'csv', 'nonce' => wp_create_nonce('pwm_export')), admin_url('admin-ajax.php'))); ?>" class="button button-secondary">
 					<?php _e('Export to CSV', 'personal-wishlist-manager'); ?>
 				</a>
-				<a href="<?php echo esc_url(add_query_arg(array('pwm_export' => 'json', 'nonce' => wp_create_nonce('pwm_export')), admin_url('admin-ajax.php'))); ?>" class="button button-secondary">
+				<a href="<?php echo esc_url(add_query_arg(array('action' => 'pwm_export_json', 'pwm_export' => 'json', 'nonce' => wp_create_nonce('pwm_export')), admin_url('admin-ajax.php'))); ?>" class="button button-secondary">
 					<?php _e('Export to JSON', 'personal-wishlist-manager'); ?>
 				</a>
 			</p>
