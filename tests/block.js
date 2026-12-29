@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let block;
+const wp={blocks:{registerBlockType:(name,b)=>block=b},components:{},blockEditor:{useBlockProps:()=>({className:'editor'})},element:{createElement:(type,props,...children)=>({type,props,children})},serverSideRender:{ServerSideRender:'preview'}};
+const ctx={window:{wp}};
+vm.runInNewContext(fs.readFileSync('../.pwm-test/block-data','utf8'),ctx);
+vm.runInNewContext(fs.readFileSync('blocks/wishlist/block.js','utf8'),ctx);
+const attributes=Object.fromEntries(Object.entries(block.attributes).map(([key,a])=>[key,a.default]));
+const out=block.edit({attributes,setAttributes(){}});
+assert.equal(out.children[1].props.className,'editor');
+assert(JSON.stringify(out).includes('"type":"preview"'));
+assert.equal(block.save(),null);
+console.log('PASS block editor render');
