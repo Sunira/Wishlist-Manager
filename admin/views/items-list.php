@@ -162,7 +162,7 @@ class PWM_Items_List_Table extends WP_List_Table {
 
 		// Get current page
 		$current_page = $this->get_pagenum();
-		$per_page = 20;
+		$per_page = max(1, min(100, (int) get_option('pwm_items_per_page', 20)));
 
 		// Get search query
 		$search = isset($_REQUEST['s']) ? sanitize_text_field($_REQUEST['s']) : '';

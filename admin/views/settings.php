@@ -24,7 +24,7 @@ if (isset($_POST['pwm_save_settings'])) {
 
 	if ($active_tab === 'display') {
 		update_option('pwm_default_columns', intval($_POST['pwm_default_columns']));
-		update_option('pwm_items_per_page', intval($_POST['pwm_items_per_page']));
+		update_option('pwm_items_per_page', max(1, min(100, (int) $_POST['pwm_items_per_page'])));
 		update_option('pwm_default_sort', sanitize_text_field($_POST['pwm_default_sort']));
 		update_option('pwm_currency_symbol', sanitize_text_field($_POST['pwm_currency_symbol']));
 		update_option('pwm_currency_position', sanitize_text_field($_POST['pwm_currency_position']));
@@ -96,7 +96,7 @@ $categories = $db->get_categories();
 					</th>
 					<td>
 						<input type="number" name="pwm_items_per_page" id="pwm_items_per_page" value="<?php echo esc_attr($items_per_page); ?>" min="1" max="100" class="small-text">
-						<p class="description"><?php _e('Number of items to display per page', 'personal-wishlist-manager'); ?></p>
+						<p class="description"><?php _e('Number of items per page in the admin list', 'personal-wishlist-manager'); ?></p>
 					</td>
 				</tr>
 
