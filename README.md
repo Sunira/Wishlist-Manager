@@ -9,7 +9,7 @@ A focused WordPress plugin for running a clean, personal wishlist with fast fron
 - Responsive wishlist grid with mobile-focused filter behavior
 - Filter by search, category, price range, and sort order
 - Browser Quick Add bookmarklet with **editable review form** before save
-- CSV/JSON export tools
+- CSV and JSON import and export
 - Custom CSS settings for frontend tweaks
 
 ## What You Can Store Per Item
@@ -59,7 +59,7 @@ A focused WordPress plugin for running a clean, personal wishlist with fast fron
 
 ## Browser Quick Add (Bookmarklet)
 
-Use `Wishlist > Settings > Advanced > Browser Quick Add` to copy the bookmarklet.
+Use the Quick Add section in the wishlist item form to copy the bookmarklet.
 
 When clicked on a product page:
 
@@ -78,6 +78,12 @@ When clicked on a product page:
 
 - Data is stored in your local WordPress database
 - No external tracking or third-party data sharing by default
+
+## Version 1.0.8
+
+Search, sorting and reset now respect each list's owner, categories and item limit. Multiple lists can share a page. Clear any cached wishlist pages when upgrading so that the filter controls and script use the same version.
+
+Use **Wishlist > Settings > Import/Export** to append up to 1,000 items from a plugin export of up to 2 MB. Imports create new records under the importing account with new IDs and timestamps. Repeated imports create duplicates. CSV contains plain text reasons. JSON preserves supported formatting. Both formats reference images by URL.
 
 ## Development
 

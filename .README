@@ -4,7 +4,7 @@ A WordPress plugin for keeping a personal wishlist inside your own site, with a 
 
 ## Release Info
 
-- Current version: `1.0.7`
+- Current version: `1.0.8`
 - Requires WordPress: `6.0+`
 - Requires PHP: `7.4+`
 - License: `GPLv2 or later`
@@ -212,7 +212,7 @@ Available formats:
 - CSV
 - JSON
 
-This is useful for backups, migrations, and personal record keeping.
+Import appends new items under your account. Repeating an import creates duplicates. Each file can contain up to 1,000 items and use up to 2 MB.
 
 ## Appearance And Customization
 
