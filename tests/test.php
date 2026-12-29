@@ -226,3 +226,7 @@ verify(!wp_script_is('pwm-frontend-scripts','enqueued') && !wp_style_is('pwm-fro
 $frontend->enqueue_list_assets();$frontend->enqueue_list_assets();
 verify(wp_script_is('pwm-frontend-scripts','enqueued') && wp_style_is('pwm-frontend-styles','enqueued'),'Wishlist loads scripts and styles');
 verify(count(wp_styles()->get_data('pwm-frontend-styles','after'))===1,'Custom CSS attached once');
+$criteria=['search'=>'pen','categories'=>['reading','Art'],'user_id'=>7,'max_price'=>12];
+verify($db->get_items_count($criteria)===count($db->get_items($criteria)),'Count and item filters agree');
+$ties=$db->get_items(['limit'=>2,'orderby'=>'created_at','order'=>'ASC']);
+verify($ties[0]->id===1 && $ties[1]->id===2,'Stable tie order for pagination');

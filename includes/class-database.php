@@ -217,61 +217,7 @@ class PWM_Database {
 	public function get_items($args = array()) {
 		global $wpdb;
 
-		$defaults = array(
-			'search' => '',
-			'category' => '',
-			'categories' => array(),
-			'min_price' => 0,
-			'max_price' => 999999,
-			'user_id' => 0,
-			'orderby' => 'created_at',
-			'order' => 'DESC',
-			'limit' => -1,
-			'offset' => 0
-		);
-
-		$args = wp_parse_args($args, $defaults);
-
-		$where = array('1=1');
-		$prepare_values = array();
-
-		// Search across title, category, and reason
-		if (!empty($args['search'])) {
-			$where[] = '(title LIKE %s OR category LIKE %s OR reason LIKE %s)';
-			$search_term = '%' . $wpdb->esc_like($args['search']) . '%';
-			$prepare_values[] = $search_term;
-			$prepare_values[] = $search_term;
-			$prepare_values[] = $search_term;
-		}
-
-		// Single category filter
-		if (!empty($args['category'])) {
-			$where[] = 'category = %s';
-			$prepare_values[] = $args['category'];
-		}
-
-		// Multiple categories filter
-		if (!empty($args['categories']) && is_array($args['categories'])) {
-			$category_placeholders = implode(',', array_fill(0, count($args['categories']), '%s'));
-			$where[] = "category IN ($category_placeholders)";
-			$prepare_values = array_merge($prepare_values, $args['categories']);
-		}
-
-		// Price range
-		if ($args['min_price'] > 0 || $args['max_price'] < 999999) {
-			$where[] = 'price BETWEEN %f AND %f';
-			$prepare_values[] = $args['min_price'];
-			$prepare_values[] = $args['max_price'];
-		}
-
-		// User ID
-		if ($args['user_id'] > 0) {
-			$where[] = 'user_id = %d';
-			$prepare_values[] = $args['user_id'];
-		}
-
-		// Build WHERE clause
-		$where_sql = implode(' AND ', $where);
+		list($args, $where_sql, $prepare_values) = $this->item_filters($args);
 
 		// Sanitize ORDER BY
 		$allowed_orderby = array('title', 'category', 'price', 'created_at', 'updated_at');
@@ -281,7 +227,7 @@ class PWM_Database {
 		$order = strtoupper($args['order']) === 'ASC' ? 'ASC' : 'DESC';
 
 		// Build query
-		$sql = 'SELECT ' . self::ITEM_FIELDS . " FROM {$this->table_name} WHERE $where_sql ORDER BY $orderby $order";
+		$sql = 'SELECT ' . self::ITEM_FIELDS . " FROM {$this->table_name} WHERE $where_sql ORDER BY $orderby $order, id ASC";
 
 		// Add LIMIT
 		if ($args['limit'] > 0) {
@@ -311,13 +257,31 @@ class PWM_Database {
 	public function get_items_count($args = array()) {
 		global $wpdb;
 
+		list(, $where_sql, $prepare_values) = $this->item_filters($args);
+		$sql = "SELECT COUNT(*) FROM {$this->table_name} WHERE $where_sql";
+
+		if (!empty($prepare_values)) {
+			$sql = $wpdb->prepare($sql, $prepare_values);
+		}
+
+		return (int) $wpdb->get_var($sql);
+	}
+
+	/** Share predicates and bindings between the page and total queries. */
+	private function item_filters($args) {
+		global $wpdb;
+
 		$defaults = array(
 			'search' => '',
 			'category' => '',
 			'categories' => array(),
 			'min_price' => 0,
-			'max_price' => 999999,
-			'user_id' => 0
+			'max_price' => 99999999.99,
+			'user_id' => 0,
+			'orderby' => 'created_at',
+			'order' => 'DESC',
+			'limit' => -1,
+			'offset' => 0
 		);
 
 		$args = wp_parse_args($args, $defaults);
@@ -326,7 +290,7 @@ class PWM_Database {
 		$prepare_values = array();
 
 		// Search across title, category, and reason
-		if (!empty($args['search'])) {
+		if ('' !== $args['search']) {
 			$where[] = '(title LIKE %s OR category LIKE %s OR reason LIKE %s)';
 			$search_term = '%' . $wpdb->esc_like($args['search']) . '%';
 			$prepare_values[] = $search_term;
@@ -334,13 +298,13 @@ class PWM_Database {
 			$prepare_values[] = $search_term;
 		}
 
-		// Single category
+		// Single category filter
 		if (!empty($args['category'])) {
 			$where[] = 'category = %s';
 			$prepare_values[] = $args['category'];
 		}
 
-		// Multiple categories
+		// Multiple categories filter
 		if (!empty($args['categories']) && is_array($args['categories'])) {
 			$category_placeholders = implode(',', array_fill(0, count($args['categories']), '%s'));
 			$where[] = "category IN ($category_placeholders)";
@@ -348,7 +312,7 @@ class PWM_Database {
 		}
 
 		// Price range
-		if ($args['min_price'] > 0 || $args['max_price'] < 999999) {
+		if ($args['min_price'] > 0 || $args['max_price'] < 99999999.99) {
 			$where[] = 'price BETWEEN %f AND %f';
 			$prepare_values[] = $args['min_price'];
 			$prepare_values[] = $args['max_price'];
@@ -360,14 +324,10 @@ class PWM_Database {
 			$prepare_values[] = $args['user_id'];
 		}
 
+		// Build WHERE clause
 		$where_sql = implode(' AND ', $where);
-		$sql = "SELECT COUNT(*) FROM {$this->table_name} WHERE $where_sql";
 
-		if (!empty($prepare_values)) {
-			$sql = $wpdb->prepare($sql, $prepare_values);
-		}
-
-		return (int) $wpdb->get_var($sql);
+		return array($args, $where_sql, $prepare_values);
 	}
 
 	/**

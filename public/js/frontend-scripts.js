@@ -89,7 +89,7 @@
 					search: searchValue,
 					category: categoryValue,
 					min_price: minPrice || 0,
-					max_price: maxPrice || 999999,
+					max_price: maxPrice || 99999999.99,
 					sort: sortValue,
 					columns: columns,
 					scope: $list.attr('data-scope'),

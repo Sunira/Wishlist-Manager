@@ -166,12 +166,12 @@ class PWM_Ajax {
 		$search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
 		$category = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
 		$min_price = isset($_POST['min_price']) ? floatval($_POST['min_price']) : 0;
-		$max_price = isset($_POST['max_price']) ? floatval($_POST['max_price']) : 999999;
+		$max_price = isset($_POST['max_price']) ? floatval($_POST['max_price']) : 99999999.99;
 		$sort = isset($_POST['sort']) ? sanitize_text_field($_POST['sort']) : get_option('pwm_default_sort', 'date_desc');
 		$query_args = array_merge(json_decode($scope, true), pwm_get_sort_params($sort));
 
 		// Add search filter - search in title, category, and reason
-		if (!empty($search)) {
+		if ('' !== $search) {
 			$query_args['search'] = $search;
 		}
 
@@ -181,7 +181,7 @@ class PWM_Ajax {
 		}
 
 		// Add price range filter
-		if ($min_price > 0 || $max_price < 999999) {
+		if ($min_price > 0 || $max_price < 99999999.99) {
 			$query_args['min_price'] = $min_price;
 			$query_args['max_price'] = $max_price;
 		}
