@@ -24,7 +24,7 @@ if (!isset($filter_options)) {
 $db = PWM_Database::get_instance();
 $categories = $db->get_categories();
 $price_range = $db->get_price_range();
-$default_sort = get_option('pwm_default_sort', 'date_desc');
+$default_sort = $filter_options['default_sort'] ?? get_option('pwm_default_sort', 'date_desc');
 ?>
 
 <div class="wishlist-filters-wrapper">

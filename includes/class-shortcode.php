@@ -71,6 +71,9 @@ class PWM_Shortcode {
 		$category = sanitize_text_field($atts['category']);
 		$shortcode_categories = is_array($atts['categories']) ? array_map('sanitize_text_field', $atts['categories']) : array();
 		$sort = sanitize_text_field($atts['sort']);
+		if (!isset(pwm_get_sort_options()[$sort])) {
+			$sort = 'date_desc';
+		}
 		$limit = intval($atts['limit']);
 		$user_id = intval($atts['user_id']);
 
@@ -88,6 +91,7 @@ class PWM_Shortcode {
 			'show_search' => $show_search,
 			'show_category' => $show_category,
 			'show_price' => $show_price,
+			'default_sort' => $sort,
 			'show_sort' => $show_sort
 		);
 
@@ -135,7 +139,7 @@ class PWM_Shortcode {
 		// Apply action before grid
 		do_action('pwm_before_grid', $items, $atts);
 
-		echo '<div class="personal-wishlist-container' . ($preview_mode ? ' pwm-editor-preview' : '') . '" data-columns="' . esc_attr($columns) . '">';
+		echo '<div class="personal-wishlist-container' . ($preview_mode ? ' pwm-editor-preview' : '') . '" data-sort="' . esc_attr($sort) . '" data-columns="' . esc_attr($columns) . '">';
 
 		// Render filters (only if show_filters is true)
 		if ($show_filters) {

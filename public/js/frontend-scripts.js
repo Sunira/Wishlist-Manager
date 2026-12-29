@@ -15,7 +15,7 @@
 		var filterTimeout;
 		var currentSearchTerm = '';
 		var mobileFilterQuery = window.matchMedia('(max-width: 768px)');
-		var defaultSortValue = $('#pwm-sort-filter').val() || 'date_desc';
+		var defaultSortValue = $('.personal-wishlist-container').data('sort') || 'date_desc';
 		var priceInputSelector = '#pwm-min-price-filter, #pwm-max-price-filter';
 
 		function sanitizePriceString(value) {
