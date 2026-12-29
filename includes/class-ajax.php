@@ -218,6 +218,16 @@ class PWM_Ajax {
 	 */
 	public function handle_quick_add() {
 		$token = isset($_REQUEST['token']) ? sanitize_text_field(wp_unslash($_REQUEST['token'])) : '';
+		$mode = get_option('pwm_quick_mode', 'login');
+		$owner = get_current_user_id();
+		if (!$owner && 'guest' === $mode) {
+			$owner = absint(get_option('pwm_quick_owner', 0));
+		}
+		if ('disabled' === $mode || !$owner || !user_can($owner, 'manage_wishlist_items')) {
+			wp_die(__('Quick Add requires an authorized wishlist account. Sign in or check the access settings.', 'personal-wishlist-manager'), 403);
+		}
+		nocache_headers();
+		header('Referrer-Policy: no-referrer');
 		$expected_token = pwm_get_quick_add_token();
 
 		if (empty($token) || !hash_equals($expected_token, $token)) {
@@ -241,7 +251,7 @@ class PWM_Ajax {
 				'product_url' => isset($_POST['product_url']) ? esc_url_raw(wp_unslash($_POST['product_url'])) : '',
 				'price' => isset($_POST['price']) ? (float) wp_unslash($_POST['price']) : 0,
 				'reason' => isset($_POST['reason']) ? wp_kses_post(wp_unslash($_POST['reason'])) : '',
-				'user_id' => get_current_user_id() > 0 ? get_current_user_id() : 1
+				'user_id' => $owner
 			);
 			$image_candidates = $this->parse_image_candidates(
 				isset($_POST['image_candidates']) ? wp_unslash($_POST['image_candidates']) : ''

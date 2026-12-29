@@ -30,7 +30,9 @@ $image_url = $item ? $item->image_url : '';
 $product_url = $item ? $item->product_url : '';
 $price = $item ? $item->price : '';
 $reason = $item ? $item->reason : '';
-$quick_add_bookmarklet = pwm_get_quick_add_bookmarklet();
+$quick_mode = get_option('pwm_quick_mode', 'login');
+$show_bookmarklet = !$is_edit && 'disabled' !== $quick_mode && ('guest' !== $quick_mode || current_user_can('manage_options'));
+$quick_add_bookmarklet = $show_bookmarklet ? pwm_get_quick_add_bookmarklet() : '';
 ?>
 
 <div class="wrap pwm-form-wrap">
@@ -227,7 +229,7 @@ $quick_add_bookmarklet = pwm_get_quick_add_bookmarklet();
 					</div>
 				</div>
 
-				<?php if (!$is_edit) : ?>
+				<?php if ($show_bookmarklet) : ?>
 					<div class="pwm-form-card pwm-quick-add-card">
 						<h2><span class="dashicons dashicons-admin-site"></span> <?php _e('Browser Quick Add', 'personal-wishlist-manager'); ?></h2>
 						<p class="pwm-quick-add-intro"><?php _e('Drag this button to your browser bookmarks bar to save products from any website.', 'personal-wishlist-manager'); ?></p>

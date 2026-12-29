@@ -32,6 +32,8 @@ if ($delete_data) {
 	delete_option('pwm_enable_ajax');
 	delete_option('pwm_delete_on_uninstall');
 	delete_option('pwm_quick_add_token');
+	delete_option('pwm_quick_owner');
+	delete_option('pwm_quick_mode');
 
 	// Delete transients
 	delete_transient('pwm_activation_notice');

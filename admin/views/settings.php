@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Check user capabilities
-if (!current_user_can('manage_wishlist_items')) {
+if (!current_user_can('manage_options')) {
 	wp_die(__('You do not have sufficient permissions to access this page.', 'personal-wishlist-manager'));
 }
 
@@ -29,7 +29,19 @@ if (isset($_POST['pwm_save_settings'])) {
 		update_option('pwm_currency_symbol', sanitize_text_field($_POST['pwm_currency_symbol']));
 		update_option('pwm_currency_position', sanitize_text_field($_POST['pwm_currency_position']));
 	} elseif ($active_tab === 'advanced') {
-		update_option('pwm_custom_css', wp_strip_all_tags($_POST['pwm_custom_css']));
+		$mode = sanitize_key(wp_unslash($_POST['pwm_quick_mode'] ?? 'login'));
+		if (!in_array($mode, array('login', 'disabled', 'guest'), true)) {
+			$mode = 'login';
+		}
+		$previous = get_option('pwm_quick_mode', 'login');
+		if ($mode !== $previous || isset($_POST['pwm_rotate_token'])) {
+			update_option('pwm_quick_add_token', wp_generate_password(40, false, false), false);
+		}
+		if ('guest' === $mode && 'guest' !== $previous) {
+			update_option('pwm_quick_owner', get_current_user_id(), false);
+		}
+		update_option('pwm_quick_mode', $mode);
+		update_option('pwm_custom_css', wp_strip_all_tags(wp_unslash($_POST['pwm_custom_css'])));
 		update_option('pwm_delete_on_uninstall', isset($_POST['pwm_delete_on_uninstall']) ? true : false);
 	}
 
@@ -336,6 +348,17 @@ $categories = $db->get_categories();
 			</div>
 
 		<?php elseif ($active_tab === 'advanced') : ?>
+			<?php $mode = get_option('pwm_quick_mode', 'login'); ?>
+			<h2><?php esc_html_e('Browser Quick Add', 'personal-wishlist-manager'); ?></h2>
+			<label for="pwm-quick-mode"><?php esc_html_e('Access', 'personal-wishlist-manager'); ?></label>
+			<select id="pwm-quick-mode" name="pwm_quick_mode">
+				<option value="login" <?php selected($mode, 'login'); ?>><?php esc_html_e('Signed-in wishlist managers only', 'personal-wishlist-manager'); ?></option>
+				<option value="disabled" <?php selected($mode, 'disabled'); ?>><?php esc_html_e('Disabled', 'personal-wishlist-manager'); ?></option>
+				<option value="guest" <?php selected($mode, 'guest'); ?>><?php esc_html_e('Allow signed-out use with a private bookmarklet', 'personal-wishlist-manager'); ?></option>
+			</select>
+			<p><?php esc_html_e('Anyone with the guest bookmarklet can add items and images under the administrator who enables it. Use it only on trusted sites.', 'personal-wishlist-manager'); ?></p>
+			<label><input type="checkbox" name="pwm_rotate_token" value="1"> <?php esc_html_e('Revoke existing bookmarklets on save', 'personal-wishlist-manager'); ?></label>
+			<p><?php esc_html_e('After changing access or revoking bookmarks, copy a new one from Add New Item.', 'personal-wishlist-manager'); ?></p>
 			<table class="form-table">
 				<tr>
 					<th scope="row">

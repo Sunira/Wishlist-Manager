@@ -95,7 +95,7 @@ class PWM_Admin {
 			'wishlist',
 			__('Settings', 'personal-wishlist-manager'),
 			__('Settings', 'personal-wishlist-manager'),
-			'manage_wishlist_items',
+			'manage_options',
 			'wishlist-settings',
 			array($this, 'display_settings_page')
 		);
@@ -189,7 +189,7 @@ class PWM_Admin {
 			return;
 		}
 
-		if (isset($_POST['pwm_import']) && 'wishlist-settings' === ($_GET['page'] ?? '')) {
+		if (current_user_can('manage_options') && isset($_POST['pwm_import']) && 'wishlist-settings' === ($_GET['page'] ?? '')) {
 			require_once PWM_PLUGIN_DIR . 'includes/class-import.php';
 			PWM_Import::handle_upload();
 			return;
