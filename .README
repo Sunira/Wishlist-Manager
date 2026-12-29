@@ -4,7 +4,7 @@ A WordPress plugin for keeping a personal wishlist inside your own site, with a 
 
 ## Release Info
 
-- Current version: `1.0.10`
+- Current version: `1.1.0`
 - Requires WordPress: `6.0+`
 - Requires PHP: `7.4+`
 - License: `GPLv2 or later`
@@ -225,6 +225,10 @@ Available options include:
 - currency symbol
 - currency position
 - custom CSS
+
+## Version 1.1.0
+
+The block uses shared metadata and API v3 with a compatibility fallback for WordPress 6.0 through 6.2. Schema checks run on upgrades. Existing legacy columns are preserved. Public assets and custom CSS load with the wishlist.
 
 ## Version 1.0.10
 

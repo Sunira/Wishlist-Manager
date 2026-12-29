@@ -79,6 +79,10 @@ When clicked on a product page:
 - Data is stored in your local WordPress database
 - No external tracking or third-party data sharing by default
 
+## Version 1.1.0
+
+The block uses shared metadata and API v3 with a compatibility fallback for WordPress 6.0 through 6.2. Schema checks run on upgrades. Existing legacy columns are preserved. Public assets and custom CSS load with the wishlist.
+
 ## Version 1.0.10
 
 Quick Add now requires a signed-in wishlist manager by default. Administrators can disable it, opt into guest access or revoke bookmarks in Settings > Advanced. Changing modes requires a new bookmarklet. Guest items belong to the administrator who enabled guest access. Remote images require upload permission and are limited to 5 MB or the site limit, 24 megapixels and 8192 pixels per side.
