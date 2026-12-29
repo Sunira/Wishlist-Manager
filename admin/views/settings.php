@@ -83,7 +83,11 @@ $categories = $db->get_categories();
 	</h2>
 
 	<form method="post" action="" enctype="multipart/form-data">
-		<?php wp_nonce_field('pwm_settings_nonce'); ?>
+		<?php if ('import-export' === $active_tab) : ?>
+			<?php wp_nonce_field('pwm_import_nonce', 'pwm_import_nonce'); ?>
+		<?php else : ?>
+			<?php wp_nonce_field('pwm_settings_nonce'); ?>
+		<?php endif; ?>
 
 		<?php if ($active_tab === 'display') : ?>
 			<table class="form-table">
@@ -422,7 +426,6 @@ $categories = $db->get_categories();
 			<?php if (!empty($_GET['pwm_imported'])) : ?>
 				<p role="status"><?php printf(esc_html__('Items imported: %d', 'personal-wishlist-manager'), absint($_GET['pwm_imported'])); ?></p>
 			<?php endif; ?>
-				<?php wp_nonce_field('pwm_import_nonce'); ?>
 				<p>
 					<input type="file" name="pwm_import_file" accept=".csv,.json" required>
 				</p>

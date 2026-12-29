@@ -246,3 +246,12 @@ verify(filterResult(renderList('category="reading" user_id="7" per_page="1"'),['
 $blockPage=do_blocks('<!-- wp:personal-wishlist-manager/wishlist {"perPage":2,"limit":3} /-->');
 verify(strpos($blockPage,'Page 1 of 2 (3 items)')!==false && filterResult($blockPage,['page_number'=>2])['data']['count']===1,'Paginated block and capped final page');
 verify(strpos(settingsHtml('shortcode'),'id="pwm-gen-page-size"')!==false,'Shortcode builder offers pagination');
+$importForm=settingsHtml('import-export');
+verify(preg_match('/name="pwm_import_nonce" value="([^"]+)"/',$importForm,$nonce) && substr_count($importForm,'name="_wp_http_referer"')===1,'Import form sends exactly one matching nonce and referer');
+$_GET=['page'=>'wishlist-settings','tab'=>'import-export'];
+$_REQUEST=$_POST=['pwm_import'=>1,'pwm_import_nonce'=>$nonce[1]];
+$_FILES=['pwm_import_file'=>['error'=>UPLOAD_ERR_NO_FILE]];
+PWM_Admin::get_instance()->handle_actions();
+$messages=get_settings_errors('pwm_messages');
+verify(strpos(end($messages)['message'],'Choose a CSV or JSON')!==false,'Rendered import nonce reaches upload validation');
+$_GET=$_REQUEST=$_POST=$_FILES=[];
