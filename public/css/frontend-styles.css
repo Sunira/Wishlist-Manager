@@ -96,6 +96,7 @@
    =================================== */
 
 .wishlist-filters-wrapper {
+	container: pwm-filters / inline-size;
 	margin-bottom: 32px;
 	position: sticky;
 	top: 18px;
@@ -172,7 +173,7 @@
 	border-radius: 0;
 	padding: 18px 20px 20px;
 	display: grid;
-	grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1.15fr) minmax(180px, 1.15fr) minmax(220px, 1.2fr) auto;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 	gap: 16px;
 	align-items: end;
 	box-shadow: var(--pwm-shadow);
@@ -374,6 +375,7 @@
 }
 
 .price-input-wrapper {
+	min-width: 0;
 	position: relative;
 	flex: 1;
 }
@@ -836,6 +838,31 @@
 /* ===================================
    RESPONSIVE DESIGN
    =================================== */
+
+/* Use the space the theme gives the wishlist, including in narrow columns. */
+@media (min-width: 769px) {
+	@container pwm-filters (min-width: 498px) and (width < 1018px) {
+		.wishlist-filters {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.filter-group-reset {
+			grid-column: 1 / -1;
+			justify-self: end;
+		}
+
+		.filter-label-reset {
+			display: none;
+		}
+	}
+
+	/* Four inputs, Reset, gaps, padding and borders fit on one row. */
+	@container pwm-filters (min-width: 1018px) {
+		.wishlist-filters {
+			grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1.15fr) minmax(180px, 1.15fr) minmax(220px, 1.2fr) auto;
+		}
+	}
+}
 
 @media (max-width: 1024px) {
 	.personal-wishlist-grid[data-columns="3"],
