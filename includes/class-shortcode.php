@@ -127,7 +127,7 @@ class PWM_Shortcode {
 		// Get items
 		$db = PWM_Database::get_instance();
 		$items = $db->get_items($query_args);
-		$total_count = $preview_mode ? count($items) : $db->get_items_count($query_args);
+		$total_count = count($items);
 
 		// Start output buffering
 		ob_start();
