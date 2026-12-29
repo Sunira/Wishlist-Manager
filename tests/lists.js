@@ -2,8 +2,8 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const roots=[],requests=[],win={matchMedia:()=>({matches:true}),on(){}};
 function root(attrs){
  const controls={};
- return {attr:k=>attrs[k],data:k=>attrs['data-'+k],on(){},find(k){
- return controls[k]??={length:1,events:{},on(e,f){this.events[e]=f},hasClass(){return false},toggleClass(){},attr(){},addClass(){},removeClass(){},show(){},hide(){},data(){return 0},val(){return ''},text(t){this.result=t;return this},html(t){this.result=t}}}}
+ return {attr:k=>attrs[k],data:k=>attrs['data-'+k],handlers:{},on(event,selector,fn){this.handlers[selector]=fn},find(k){
+ return controls[k]??={length:1,events:{},on(e,f){this.events[e]=f},trigger(){},hasClass(){return false},toggleClass(){},attr(){},addClass(){},removeClass(){},show(){},hide(){},data(){return 0},val(){return ''},text(t){this.result=t;return this},html(t){this.result=t}}}}
 }
 for(const m of fs.readFileSync('../.pwm-test/both','utf8').matchAll(/<div class="personal-wishlist-container" ([^>]+)>/g))roots.push(root(Object.fromEntries([...m[1].matchAll(/(data-\w+)="([^"]+)"/g)].map(a=>[a[1],a[2]]))));
 function jq(v){if(typeof v==='function')return v(); if(v==='.personal-wishlist-container')return {each:fn=>roots.forEach(r=>fn.call(r))};return v}
@@ -27,3 +27,11 @@ requests.at(-1).success({success:true,data:{count:1,html:'test',search_term:'pen
 assert.equal(parts.map(x=>x.textContent).join(''),field.nodeValue);
 assert.equal(parts.filter(x=>x.tag==='mark').length,2);
 console.log('PASS highlight preserves literal text');
+
+roots[0].handlers['[data-pwm-page]'].call({attr:()=> '2'});
+assert.equal(requests.at(-1).data.page_number,2);
+requests.at(-1).success({success:true,data:{count:1,html:'next',navigation:'pager'}});
+assert.equal(roots[0].find('.pwm-pagination').result,'pager');
+roots[0].find('[data-control="pwm-category-filter"]').events.change({type:'change'});
+assert.equal(requests.at(-1).data.page_number,1);
+console.log('PASS page change and filter reset');

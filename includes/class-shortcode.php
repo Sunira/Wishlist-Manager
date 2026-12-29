@@ -55,6 +55,7 @@ class PWM_Shortcode {
 			'categories' => array(),
 			'sort' => get_option('pwm_default_sort', 'date_desc'),
 			'limit' => -1,
+			'per_page' => 0,
 			'user_id' => 0,
 			'show_filters' => 'true',
 			'show_search' => 'true',
@@ -130,18 +131,18 @@ class PWM_Shortcode {
 			$query_args['limit'] = 6;
 		}
 
+		if (!$preview_mode && (int) $atts['per_page'] > 0) {
+			$query_args['per_page'] = min(100, (int) $atts['per_page']);
+		}
+
 		// Bind filter requests to the original list constraints.
 		$scope = $query_args;
 		unset($scope['orderby'], $scope['order']);
 		$scope_json = wp_json_encode($scope);
 		$filter_options['categories'] = $scope['categories'] ?? (isset($scope['category']) ? array($scope['category']) : array());
 
-		// Apply filter to allow modification of query args
-		$query_args = apply_filters('pwm_query_args', $query_args);
-
-		// Get items
-		$db = PWM_Database::get_instance();
-		$items = $db->get_items($query_args);
+		$result = $this->get_page($query_args);
+		$items = $result['items'];
 		$total_count = count($items);
 
 		// Start output buffering
@@ -159,6 +160,9 @@ class PWM_Shortcode {
 
 		// Render grid
 		$this->render_grid($items, $columns, $total_count);
+		if (isset($scope['per_page'])) {
+			echo '<div class="pwm-pagination">' . $result['navigation'] . '</div>';
+		}
 
 		echo '</div>';
 
@@ -166,6 +170,35 @@ class PWM_Shortcode {
 		do_action('pwm_after_grid', $items, $atts);
 
 		return ob_get_clean();
+	}
+
+	/** Share page boundaries between initial rendering and subsequent filters. */
+	public function get_page($query_args, $requested = 1) {
+		$db = PWM_Database::get_instance();
+		$args = apply_filters('pwm_query_args', $query_args);
+		$size = (int) ($args['per_page'] ?? 0);
+		$page = 1;
+		$pages = 1;
+		$navigation = '';
+		if ($size > 0) {
+			$start = max(0, (int) ($args['offset'] ?? 0));
+			$total = max(0, $db->get_items_count($args) - $start);
+			if (($args['limit'] ?? 0) > 0) {
+				$total = min($total, (int) $args['limit']);
+			}
+			$pages = max(1, (int) ceil($total / $size));
+			$page = max(1, min($pages, (int) $requested));
+			$offset = ($page - 1) * $size;
+			$args['offset'] = $start + $offset;
+			$args['limit'] = max(1, min($size, $total - $offset));
+			if ($pages > 1) {
+				ob_start();
+				include PWM_PLUGIN_DIR . 'templates/wishlist-pagination.php';
+				$navigation = ob_get_clean();
+			}
+		}
+		$items = $db->get_items($args);
+		return compact('items', 'navigation', 'page', 'pages');
 	}
 
 	/**

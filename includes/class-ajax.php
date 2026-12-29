@@ -187,8 +187,8 @@ class PWM_Ajax {
 		}
 
 		// Get filtered items
-		$db = PWM_Database::get_instance();
-		$items = $db->get_items(apply_filters('pwm_query_args', $query_args));
+		$result = PWM_Shortcode::get_instance()->get_page($query_args, (int) ($_POST['page_number'] ?? 1));
+		$items = $result['items'];
 		$total_count = count($items);
 
 		// Generate HTML for items
@@ -208,6 +208,9 @@ class PWM_Ajax {
 		wp_send_json_success(array(
 			'html' => $html,
 			'count' => $total_count,
+			'navigation' => $result['navigation'],
+			'page' => $result['page'],
+			'pages' => $result['pages'],
 			'search_term' => $search,
 			'sort' => $sort
 		));

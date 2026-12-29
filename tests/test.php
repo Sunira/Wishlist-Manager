@@ -230,3 +230,16 @@ $criteria=['search'=>'pen','categories'=>['reading','Art'],'user_id'=>7,'max_pri
 verify($db->get_items_count($criteria)===count($db->get_items($criteria)),'Count and item filters agree');
 $ties=$db->get_items(['limit'=>2,'orderby'=>'created_at','order'=>'ASC']);
 verify($ties[0]->id===1 && $ties[1]->id===2,'Stable tie order for pagination');
+$paged=renderList('per_page="2" limit="5" sort="price_asc" show_filters="false"');
+verify(substr_count($paged,'data-item-id=')===2 && strpos($paged,'Page 1 of 3 (5 items)')!==false,'First page respects total limit without filter controls');
+$ids=[];
+foreach([1,2,3] as $number){
+ $page=filterResult($paged,['page_number'=>$number])['data'];
+ preg_match_all('/data-item-id="(\d+)"/',$page['html'],$matched);
+ $ids=array_merge($ids,$matched[1]);
+}
+verify(count(array_unique($ids))===5 && $page['count']===1,'No duplicate cards and partial last page');
+verify(filterResult($paged,['page_number'=>999])['data']['page']===3,'Clamp invalid page');
+verify(filterResult($paged,['search'=>'absent','page_number'=>3])['data']['navigation']==='','No controls for zero results');
+verify(filterResult($html,['page_number'=>3])['data']['page']===1,'Older unpaginated lists ignore page changes');
+verify(filterResult(renderList('category="reading" user_id="7" per_page="1"'),['page_number'=>2])['data']['pages']===$db->get_items_count(['category'=>'reading','user_id'=>7]),'Paging retains user and category');

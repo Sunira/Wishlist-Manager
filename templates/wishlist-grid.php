@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 	<!-- Results header -->
 	<div class="wishlist-results-header">
 		<div class="wishlist-results-summary">
-			<div class="wishlist-results-count">
+			<div class="wishlist-results-count" role="status" tabindex="-1">
 				<?php
 				if ($total_count === 0) {
 					_e('No items found', 'personal-wishlist-manager');

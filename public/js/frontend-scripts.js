@@ -63,7 +63,13 @@
 			};
 		}
 
-		function applyFilters() {
+		$list.on('click', '[data-pwm-page]', function() {
+			applyFilters(Number($(this).attr('data-pwm-page')));
+		});
+
+		function applyFilters(requestedPage) {
+			// Change listeners pass an event. A new filter always starts at page one.
+			var paging = typeof requestedPage === 'number';
 			var searchValue = $list.find('[data-control="pwm-search-filter"]').val();
 			var categoryValue = $list.find('[data-control="pwm-category-filter"]').val();
 			var minPrice = $list.find('[data-control="pwm-min-price-filter"]').val();
@@ -85,6 +91,7 @@
 				type: 'POST',
 				data: {
 					action: 'pwm_filter_items',
+					page_number: paging ? requestedPage : 1,
 					nonce: pwmFrontend.nonce,
 					search: searchValue,
 					category: categoryValue,
@@ -107,6 +114,11 @@
 							$list.find('.wishlist-results-count').text('Showing 1 item');
 						} else {
 							$list.find('.wishlist-results-count').text('Showing ' + response.data.count + ' items');
+						}
+
+						$list.find('.pwm-pagination').html(response.data.navigation || '');
+						if (paging) {
+							$list.find('.wishlist-results-count').trigger('focus');
 						}
 
 						// Highlight search terms if present
