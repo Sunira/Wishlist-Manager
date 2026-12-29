@@ -30,18 +30,29 @@
 	max-width: 1400px;
 	margin: 0 auto;
 	padding: 0;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
-	color: #1a1a1a !important;
+	font-family: "Didact Gothic", sans-serif !important;
+	color: #2a2a2a !important;
 	line-height: 1.5 !important;
+	--pwm-text: #2b2b2b;
+	--pwm-muted: #6f6a63;
+	--pwm-soft: #f7f4ef;
+	--pwm-surface: rgba(255, 255, 255, 0.96);
+	--pwm-border: #e7e1d8;
+	--pwm-border-strong: #d8cec0;
+	--pwm-accent: #b8795f;
+	--pwm-accent-soft: #f5ebe5;
+	--pwm-shadow: 0 10px 24px rgba(32, 24, 18, 0.07);
 }
 
 /* Override theme typography */
 .personal-wishlist-container p,
 .personal-wishlist-container span {
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	font-family: "Didact Gothic", sans-serif !important;
 	color: inherit !important;
-	font-size: inherit !important;
+	font-size: 15px !important;
 	line-height: inherit !important;
+	font-style: normal !important;
+	font-weight: 400 !important;
 }
 
 .personal-wishlist-container h1,
@@ -50,7 +61,7 @@
 .personal-wishlist-container h4,
 .personal-wishlist-container h5,
 .personal-wishlist-container h6 {
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	font-family: "Oswald", sans-serif !important;
 	font-weight: 600 !important;
 	text-transform: none !important;
 	letter-spacing: normal !important;
@@ -104,7 +115,7 @@
 	padding: 14px 16px !important;
 	background: #fff !important;
 	border: 1px solid #d1d5db !important;
-	border-radius: 10px !important;
+	border-radius: 0 !important;
 	font-size: 16px !important;
 	font-weight: 600 !important;
 	color: #111827 !important;
@@ -122,7 +133,7 @@
 	height: 22px;
 	padding: 0 6px;
 	border-radius: 999px;
-	background: #3b82f6;
+	background: var(--pwm-accent);
 	color: #fff;
 	font-size: 12px;
 	font-weight: 700;
@@ -146,7 +157,7 @@
 	width: 100% !important;
 	padding: 12px 14px !important;
 	border: 1px solid #d1d5db !important;
-	border-radius: 8px !important;
+	border-radius: 0 !important;
 	background: #fff !important;
 	color: #1f2937 !important;
 	font-size: 15px !important;
@@ -155,16 +166,16 @@
 }
 
 .wishlist-filters {
-	background: rgba(255, 255, 255, 0.96);
-	backdrop-filter: blur(10px);
-	border: 1px solid #dbe3ec;
-	border-radius: 16px;
+	background: var(--pwm-surface);
+	backdrop-filter: blur(8px);
+	border: 1px solid var(--pwm-border);
+	border-radius: 0;
 	padding: 18px 20px 20px;
 	display: grid;
 	grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1.15fr) minmax(180px, 1.15fr) minmax(220px, 1.2fr) auto;
 	gap: 16px;
 	align-items: end;
-	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+	box-shadow: var(--pwm-shadow);
 }
 
 .filter-group {
@@ -177,14 +188,14 @@
 .filter-label {
 	font-size: 13px;
 	font-weight: 600;
-	color: #475569;
+	color: var(--pwm-muted);
 	letter-spacing: 0.01em;
 	margin: 0;
 }
 
 .filter-label .filter-count {
 	font-weight: 700;
-	color: #3b82f6;
+	color: var(--pwm-accent);
 }
 
 .personal-wishlist-container .filter-input,
@@ -194,10 +205,10 @@
 	width: 100% !important;
 	padding: 10px 12px !important;
 	border: 1px solid #d1d5db !important;
-	border-radius: 6px !important;
-	font-size: 14px !important;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
-	color: #1a1a1a !important;
+	border-radius: 0 !important;
+	font-size: 15px !important;
+	font-family: "Didact Gothic", sans-serif !important;
+	color: var(--pwm-text) !important;
 	background: #fff !important;
 	transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 	box-sizing: border-box !important;
@@ -209,8 +220,8 @@
 .personal-wishlist-container .filter-select:focus,
 .personal-wishlist-container select.filter-select:focus {
 	outline: none !important;
-	border-color: #3b82f6 !important;
-	box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+	border-color: var(--pwm-accent) !important;
+	box-shadow: 0 0 0 2px rgba(184, 121, 95, 0.16) !important;
 }
 
 .personal-wishlist-container .filter-input::placeholder,
@@ -242,7 +253,7 @@
 .personal-wishlist-container .filter-group-reset button.filter-clear-btn {
 	min-height: 42px !important;
 	padding: 0 14px !important;
-	border-radius: 10px !important;
+	border-radius: 0 !important;
 }
 
 /* Custom Multiselect Dropdown */
@@ -274,8 +285,8 @@
 .pwm-multiselect-button:focus,
 .pwm-multiselect-button.active {
 	outline: none;
-	border-color: #3b82f6;
-	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+	border-color: var(--pwm-accent);
+	box-shadow: 0 0 0 3px rgba(184, 121, 95, 0.12);
 }
 
 .pwm-multiselect-text {
@@ -353,7 +364,7 @@
 
 .pwm-multiselect-option input[type="checkbox"]:checked + span {
 	font-weight: 600;
-	color: #3b82f6;
+	color: var(--pwm-accent);
 }
 
 .filter-group-price .price-inputs {
@@ -398,15 +409,15 @@
 .personal-wishlist-container button.filter-clear-btn {
 	padding: 10px 20px !important;
 	background: #fff !important;
-	border: 1px solid #d1d5db !important;
+	border: 1px solid var(--pwm-border-strong) !important;
 	border-radius: 6px !important;
 	font-size: 14px !important;
 	font-weight: 600 !important;
-	color: #374151 !important;
+	color: var(--pwm-muted) !important;
 	cursor: pointer !important;
 	transition: all 0.2s ease !important;
 	white-space: nowrap !important;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	font-family: inherit !important;
 	text-transform: none !important;
 	letter-spacing: normal !important;
 	line-height: 1.5 !important;
@@ -414,8 +425,8 @@
 
 .personal-wishlist-container .filter-clear-btn:hover,
 .personal-wishlist-container button.filter-clear-btn:hover {
-	background: #f9fafb !important;
-	border-color: #9ca3af !important;
+	background: var(--pwm-soft) !important;
+	border-color: var(--pwm-border-strong) !important;
 	text-decoration: none !important;
 	opacity: 1 !important;
 }
@@ -466,27 +477,13 @@
 .wishlist-results-count {
 	font-size: 18px;
 	font-weight: 700;
-	color: #0f172a;
+	color: var(--pwm-text);
 }
 
 .wishlist-results-note {
 	margin: 0 !important;
 	font-size: 13px !important;
-	color: #64748b !important;
-}
-
-.wishlist-results-status {
-	display: inline-flex;
-	align-items: center;
-	padding: 7px 12px;
-	border-radius: 999px;
-	background: #f8fafc;
-	border: 1px solid #e2e8f0;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-	color: #475569;
+	color: var(--pwm-muted) !important;
 }
 
 /* ===================================
@@ -521,8 +518,8 @@
 
 .wishlist-card {
 	background: #fff;
-	border: 1px solid #dfe6ee;
-	border-radius: 12px;
+	border: 1px solid var(--pwm-border);
+	border-radius: 0;
 	overflow: hidden;
 	transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 	display: flex;
@@ -532,8 +529,8 @@
 }
 
 .wishlist-card:hover {
-	box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
-	border-color: #bfd4ea;
+	box-shadow: 0 14px 30px rgba(32, 24, 18, 0.1);
+	border-color: var(--pwm-border-strong);
 	transform: translateY(-3px);
 }
 
@@ -556,8 +553,8 @@
 .personal-wishlist-container .card-action-btn,
 .personal-wishlist-container a.card-action-btn {
 	background: rgba(255, 255, 255, 0.95) !important;
-	border: 1px solid #e5e7eb !important;
-	border-radius: 6px !important;
+	border: 1px solid var(--pwm-border) !important;
+	border-radius: 0 !important;
 	width: 32px !important;
 	height: 32px !important;
 	display: flex !important;
@@ -579,7 +576,7 @@
 
 .personal-wishlist-container .edit-btn,
 .personal-wishlist-container a.edit-btn {
-	color: #3b82f6 !important;
+	color: var(--pwm-accent) !important;
 }
 
 .personal-wishlist-container .delete-btn,
@@ -589,9 +586,9 @@
 
 .personal-wishlist-container .edit-btn:hover,
 .personal-wishlist-container a.edit-btn:hover {
-	background: #eff6ff !important;
-	border-color: #3b82f6 !important;
-	color: #3b82f6 !important;
+	background: var(--pwm-accent-soft) !important;
+	border-color: var(--pwm-accent) !important;
+	color: var(--pwm-accent) !important;
 }
 
 .personal-wishlist-container .delete-btn:hover,
@@ -607,7 +604,7 @@
 	width: 100%;
 	padding-top: 75%; /* 4:3 aspect ratio */
 	overflow: hidden;
-	background: #f9fafb;
+	background: #f8f5f0;
 }
 
 .personal-wishlist-container .wishlist-card-image img {
@@ -629,13 +626,13 @@
 	top: 12px;
 	left: 12px;
 	background: #fff;
-	color: #1a1a1a;
+	color: var(--pwm-text);
 	padding: 6px 12px;
-	border-radius: 6px;
+	border-radius: 0;
 	font-weight: 700;
 	font-size: 16px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-	border: 1px solid #e5e7eb;
+	border: 1px solid var(--pwm-border);
 	z-index: 5;
 }
 
@@ -646,15 +643,15 @@
 	bottom: 12px !important;
 	right: 12px !important;
 	background: #fff !important;
-	color: #1a1a1a !important;
+	color: var(--pwm-text) !important;
 	width: 40px !important;
 	height: 40px !important;
 	display: flex !important;
 	align-items: center !important;
 	justify-content: center !important;
-	border-radius: 6px !important;
+	border-radius: 0 !important;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-	border: 1px solid #e5e7eb !important;
+	border: 1px solid var(--pwm-border) !important;
 	transition: all 0.2s ease !important;
 	z-index: 5 !important;
 	text-decoration: none !important;
@@ -662,16 +659,16 @@
 
 .personal-wishlist-container .wishlist-card-shop-btn:hover,
 .personal-wishlist-container a.wishlist-card-shop-btn:hover {
-	background: #3b82f6 !important;
+	background: var(--pwm-accent) !important;
 	color: #fff !important;
-	border-color: #3b82f6 !important;
+	border-color: var(--pwm-accent) !important;
 	transform: scale(1.05) !important;
 	text-decoration: none !important;
 }
 
 .personal-wishlist-container .wishlist-card-shop-btn:focus,
 .personal-wishlist-container a.wishlist-card-shop-btn:focus {
-	outline: 2px solid #3b82f6 !important;
+	outline: 2px solid var(--pwm-accent) !important;
 	outline-offset: 2px !important;
 }
 
@@ -698,33 +695,37 @@
 .personal-wishlist-container .wishlist-card-title,
 .personal-wishlist-container h3.wishlist-card-title {
 	margin: 0 !important;
-	font-size: 18px !important;
-	font-weight: 700 !important;
+	font-family: "Oswald", sans-serif !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
 	line-height: 1.38 !important;
-	color: #111827 !important;
+	color: var(--pwm-text) !important;
 	flex: 1 !important;
 	text-transform: none !important;
 	letter-spacing: normal !important;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	letter-spacing: 0.08em !important;
 	display: -webkit-box !important;
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
+	height: 36px;
+	min-height: 36px;
 }
 
 .wishlist-card-category {
 	display: inline-block;
-	background: #f8fafc;
-	color: #475569;
-	padding: 5px 10px;
-	border-radius: 999px;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: lowercase;
-	letter-spacing: 0.01em;
+	background: rgb(239, 157, 135);
+	color: #fff;
+	padding: 4px 8px;
+	border-radius: 0;
+	font-size: 11px;
+	font-weight: 400;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
 	flex-shrink: 0;
 	align-self: flex-start;
-	border: 1px solid #e2e8f0;
+	border: 0;
+	line-height: 1.2;
 }
 
 .wishlist-card-price-inline {
@@ -732,11 +733,11 @@
 }
 
 .personal-wishlist-container .wishlist-card-reason {
-	background: #fffdf7 !important;
+	background: #fffaf4 !important;
 	padding: 11px 12px !important;
 	border-left: 3px solid #f59e0b !important;
-	border-radius: 8px !important;
-	font-size: 13px !important;
+	border-radius: 0 !important;
+	font-size: 15px !important;
 	line-height: 1.55 !important;
 	color: #7c5a10 !important;
 	border-top: 1px solid #fef3c7 !important;
@@ -747,35 +748,14 @@
 .personal-wishlist-container .wishlist-card-reason p,
 .personal-wishlist-container .wishlist-card-reason span {
 	margin: 0 !important;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	font-family: "Didact Gothic", sans-serif !important;
 	color: #7c5a10 !important;
-	font-size: 13px !important;
+	font-size: 15px !important;
 	line-height: 1.55 !important;
 	display: -webkit-box !important;
 	-webkit-line-clamp: 3;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
-}
-
-.wishlist-card-footer {
-	margin-top: auto;
-	padding-top: 4px;
-}
-
-.personal-wishlist-container .wishlist-card-link-text,
-.personal-wishlist-container a.wishlist-card-link-text {
-	display: inline-flex !important;
-	align-items: center !important;
-	gap: 8px !important;
-	font-size: 13px !important;
-	font-weight: 700 !important;
-	color: #1d4ed8 !important;
-}
-
-.personal-wishlist-container .wishlist-card-link-text::after {
-	content: "\2197";
-	font-size: 14px;
-	line-height: 1;
 }
 
 /* ===================================
@@ -785,16 +765,16 @@
 .wishlist-empty-state {
 	text-align: center;
 	padding: 80px 20px;
-	background: #f9fafb;
+	background: var(--pwm-soft);
 	border: 2px dashed #d1d5db;
-	border-radius: 12px;
+	border-radius: 0;
 }
 
 .personal-wishlist-container .wishlist-empty-state p {
 	font-size: 16px !important;
-	color: #6b7280 !important;
+	color: var(--pwm-muted) !important;
 	margin-bottom: 20px !important;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	font-family: "Didact Gothic", sans-serif !important;
 	line-height: 1.5 !important;
 }
 
@@ -802,16 +782,16 @@
 .personal-wishlist-container .wishlist-empty-state button {
 	padding: 12px 24px !important;
 	font-size: 15px !important;
-	background: #3b82f6 !important;
+	background: var(--pwm-accent) !important;
 	color: #fff !important;
 	border: none !important;
-	border-radius: 6px !important;
+	border-radius: 0 !important;
 	font-weight: 600 !important;
 	cursor: pointer !important;
 	transition: background 0.2s ease !important;
 	text-decoration: none !important;
 	display: inline-block !important;
-	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+	font-family: "Didact Gothic", sans-serif !important;
 	text-transform: none !important;
 	letter-spacing: normal !important;
 	line-height: 1.5 !important;
@@ -819,7 +799,7 @@
 
 .personal-wishlist-container .wishlist-empty-state .button:hover,
 .personal-wishlist-container .wishlist-empty-state button:hover {
-	background: #2563eb !important;
+	background: #a5674f !important;
 	opacity: 1 !important;
 }
 
@@ -842,7 +822,7 @@
 	height: 40px;
 	margin: -20px 0 0 -20px;
 	border: 4px solid #f3f4f6;
-	border-top: 4px solid #3b82f6;
+	border-top: 4px solid var(--pwm-accent);
 	border-radius: 50%;
 	animation: pwm-spin 1s linear infinite;
 	z-index: 1000;
@@ -962,13 +942,15 @@
 
 	.personal-wishlist-container .wishlist-card-title,
 	.personal-wishlist-container h3.wishlist-card-title {
-		font-size: 20px !important;
-		line-height: 1.35 !important;
+		font-size: 13px !important;
+		line-height: 1.38 !important;
+		height: 36px;
+		min-height: 36px;
 	}
 
 	.personal-wishlist-container .wishlist-card-category {
-		font-size: 13px !important;
-		padding: 6px 10px !important;
+		font-size: 11px !important;
+		padding: 4px 8px !important;
 	}
 
 	.personal-wishlist-container .wishlist-card-price {
@@ -979,7 +961,7 @@
 	.personal-wishlist-container .wishlist-card-reason,
 	.personal-wishlist-container .wishlist-card-reason p,
 	.personal-wishlist-container .wishlist-card-reason span {
-		font-size: 16px !important;
+		font-size: 15px !important;
 		line-height: 1.55 !important;
 	}
 
@@ -997,13 +979,15 @@
 
 	.personal-wishlist-container .wishlist-card-title,
 	.personal-wishlist-container h3.wishlist-card-title {
-		font-size: 19px !important;
-		line-height: 1.35 !important;
+		font-size: 13px !important;
+		line-height: 1.38 !important;
+		height: 36px;
+		min-height: 36px;
 	}
 
 	.personal-wishlist-container .wishlist-card-category {
-		font-size: 14px !important;
-		padding: 6px 10px !important;
+		font-size: 11px !important;
+		padding: 4px 8px !important;
 		align-self: flex-start;
 	}
 
@@ -1039,7 +1023,7 @@
 .card-action-btn:focus,
 .filter-input:focus,
 .filter-select:focus {
-	outline: 2px solid #3b82f6;
+		outline: 2px solid var(--pwm-accent);
 	outline-offset: 2px;
 }
 

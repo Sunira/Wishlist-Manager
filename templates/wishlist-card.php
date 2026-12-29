@@ -71,15 +71,6 @@ ob_start();
 				<span><?php echo wp_kses_post($item->reason); ?></span>
 			</div>
 		<?php endif; ?>
-
-		<div class="wishlist-card-footer">
-			<a href="<?php echo esc_url($item->product_url); ?>"
-			   class="wishlist-card-link-text"
-			   target="_blank"
-			   rel="noopener noreferrer">
-				<?php _e('View item', 'personal-wishlist-manager'); ?>
-			</a>
-		</div>
 	</div>
 </div>
 

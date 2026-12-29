@@ -31,7 +31,6 @@ if (!defined('ABSPATH')) {
 			</div>
 			<p class="wishlist-results-note"><?php _e('Use the filters above to quickly narrow the list.', 'personal-wishlist-manager'); ?></p>
 		</div>
-		<div class="wishlist-results-status"><?php _e('Live view', 'personal-wishlist-manager'); ?></div>
 	</div>
 
 	<?php if (empty($items)) : ?>
