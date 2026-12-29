@@ -70,7 +70,7 @@ $categories = $db->get_categories();
 		</a>
 	</h2>
 
-	<form method="post" action="">
+	<form method="post" action="" enctype="multipart/form-data">
 		<?php wp_nonce_field('pwm_settings_nonce'); ?>
 
 		<?php if ($active_tab === 'display') : ?>
@@ -384,18 +384,19 @@ $categories = $db->get_categories();
 			<hr>
 
 			<h2><?php _e('Import Data', 'personal-wishlist-manager'); ?></h2>
-			<p><?php _e('Import wishlist items from CSV or JSON file.', 'personal-wishlist-manager'); ?></p>
-			<form method="post" enctype="multipart/form-data">
+			<p><?php _e('Append items from a wishlist CSV or JSON export to your account. Repeated imports create duplicates. Maximum 2 MB and 1,000 items.', 'personal-wishlist-manager'); ?></p>
+			<?php if (!empty($_GET['pwm_imported'])) : ?>
+				<p role="status"><?php printf(esc_html__('Items imported: %d', 'personal-wishlist-manager'), absint($_GET['pwm_imported'])); ?></p>
+			<?php endif; ?>
 				<?php wp_nonce_field('pwm_import_nonce'); ?>
 				<p>
-					<input type="file" name="pwm_import_file" accept=".csv,.json">
+					<input type="file" name="pwm_import_file" accept=".csv,.json" required>
 				</p>
 				<p>
 					<button type="submit" name="pwm_import" class="button button-primary">
 						<?php _e('Import File', 'personal-wishlist-manager'); ?>
 					</button>
 				</p>
-			</form>
 		<?php endif; ?>
 	</form>
 </div>

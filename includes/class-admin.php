@@ -189,6 +189,12 @@ class PWM_Admin {
 			return;
 		}
 
+		if (isset($_POST['pwm_import']) && 'wishlist-settings' === ($_GET['page'] ?? '')) {
+			require_once PWM_PLUGIN_DIR . 'includes/class-import.php';
+			PWM_Import::handle_upload();
+			return;
+		}
+
 		// Categories created before their first item need independent storage.
 		if (isset($_POST['add_category'], $_POST['pwm_category_nonce'])) {
 			check_admin_referer('pwm_add_category', 'pwm_category_nonce');
