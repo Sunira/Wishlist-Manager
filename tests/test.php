@@ -243,3 +243,6 @@ verify(filterResult($paged,['page_number'=>999])['data']['page']===3,'Clamp inva
 verify(filterResult($paged,['search'=>'absent','page_number'=>3])['data']['navigation']==='','No controls for zero results');
 verify(filterResult($html,['page_number'=>3])['data']['page']===1,'Older unpaginated lists ignore page changes');
 verify(filterResult(renderList('category="reading" user_id="7" per_page="1"'),['page_number'=>2])['data']['pages']===$db->get_items_count(['category'=>'reading','user_id'=>7]),'Paging retains user and category');
+$blockPage=do_blocks('<!-- wp:personal-wishlist-manager/wishlist {"perPage":2,"limit":3} /-->');
+verify(strpos($blockPage,'Page 1 of 2 (3 items)')!==false && filterResult($blockPage,['page_number'=>2])['data']['count']===1,'Paginated block and capped final page');
+verify(strpos(settingsHtml('shortcode'),'id="pwm-gen-page-size"')!==false,'Shortcode builder offers pagination');

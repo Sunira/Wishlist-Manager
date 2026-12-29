@@ -199,6 +199,11 @@ $categories = $db->get_categories();
 						</div>
 
 						<div class="pwm-generator-row">
+							<label for="pwm-gen-page-size"><?php esc_html_e('Items per page', 'personal-wishlist-manager'); ?></label>
+							<input type="number" id="pwm-gen-page-size" class="pwm-gen-control" min="0" max="100" value="0">
+							<span class="description"><?php esc_html_e('Use 0 to display one continuous list.', 'personal-wishlist-manager'); ?></span>
+						</div>
+						<div class="pwm-generator-row">
 							<label for="pwm-gen-limit"><?php _e('Maximum Items:', 'personal-wishlist-manager'); ?></label>
 							<input type="number" id="pwm-gen-limit" class="pwm-gen-control" placeholder="<?php esc_attr_e('Unlimited', 'personal-wishlist-manager'); ?>" min="1">
 							<span class="description"><?php _e('Leave empty for unlimited', 'personal-wishlist-manager'); ?></span>
@@ -285,6 +290,12 @@ $categories = $db->get_categories();
 							<td><?php _e('Sort order', 'personal-wishlist-manager'); ?></td>
 							<td>alphabetical, price_asc, price_desc, date_desc, date_asc</td>
 							<td>date_desc</td>
+						</tr>
+						<tr>
+							<td><code>per_page</code></td>
+							<td><?php esc_html_e('Items per page across the filtered list', 'personal-wishlist-manager'); ?></td>
+							<td>0–100</td>
+							<td>0</td>
 						</tr>
 						<tr>
 							<td><code>limit</code></td>

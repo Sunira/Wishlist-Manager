@@ -42,6 +42,11 @@
 				params.push('sort="' + sort + '"');
 			}
 
+			var perPage = parseInt($('#pwm-gen-page-size').val(), 10);
+			if (perPage > 0) {
+				params.push('per_page="' + Math.min(perPage, 100) + '"');
+			}
+
 			// Add limit if specified
 			if (limit) {
 				params.push('limit="' + limit + '"');

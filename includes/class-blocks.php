@@ -163,6 +163,7 @@ class PWM_Blocks {
 			'columns' => intval($attributes['columns']),
 			'sort' => sanitize_text_field($attributes['sort']),
 			'limit' => intval($attributes['limit']),
+			'per_page' => intval($attributes['perPage'] ?? 0),
 			'show_filters' => $attributes['showFilters'] ? 'true' : 'false',
 			'user_id' => intval($attributes['userId']),
 			'preview_mode' => (defined('REST_REQUEST') && REST_REQUEST) ? 'true' : 'false'

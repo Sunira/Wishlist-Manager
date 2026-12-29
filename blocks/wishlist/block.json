@@ -13,6 +13,7 @@
     "categories": { "type": "array", "items": { "type": "string" }, "default": [] },
     "columns": { "type": "number", "default": 3 },
     "sort": { "type": "string", "default": "date_desc" },
+    "perPage": { "type": "number", "default": 0 },
     "limit": { "type": "number", "default": -1 },
     "showFilters": { "type": "boolean", "default": true },
     "userId": { "type": "number", "default": 0 }

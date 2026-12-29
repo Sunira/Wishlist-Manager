@@ -140,6 +140,17 @@
 						help: 'Maximum items to display (-1 for unlimited)'
 					}),
 
+					el(RangeControl, {
+						label: 'Items per page',
+						value: attributes.perPage,
+						min: 0,
+						max: 100,
+						onChange: function(value) {
+							setAttributes({ perPage: value });
+						},
+						help: 'Use 0 for one continuous list. The item limit applies across all pages.'
+					}),
+
 					// Show filters toggle
 					el(ToggleControl, {
 						label: 'Show Filters Panel',
