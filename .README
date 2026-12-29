@@ -4,7 +4,7 @@ A WordPress plugin for keeping a personal wishlist inside your own site, with a 
 
 ## Release Info
 
-- Current version: `1.0.9`
+- Current version: `1.0.10`
 - Requires WordPress: `6.0+`
 - Requires PHP: `7.4+`
 - License: `GPLv2 or later`
@@ -225,6 +225,10 @@ Available options include:
 - currency symbol
 - currency position
 - custom CSS
+
+## Version 1.0.10
+
+Quick Add now requires a signed-in wishlist manager by default. Administrators can disable it, opt into guest access or revoke bookmarks in Settings > Advanced. Changing modes requires a new bookmarklet. Guest items belong to the administrator who enabled guest access. Remote images require upload permission and are limited to 5 MB or the site limit, 24 megapixels and 8192 pixels per side.
 
 ## Version 1.0.9
 

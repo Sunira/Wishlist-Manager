@@ -79,6 +79,10 @@ When clicked on a product page:
 - Data is stored in your local WordPress database
 - No external tracking or third-party data sharing by default
 
+## Version 1.0.10
+
+Quick Add now requires a signed-in wishlist manager by default. Administrators can disable it, opt into guest access or revoke bookmarks in Settings > Advanced. Changing modes requires a new bookmarklet. Guest items belong to the administrator who enabled guest access. Remote images require upload permission and are limited to 5 MB or the site limit, 24 megapixels and 8192 pixels per side.
+
 ## Version 1.0.9
 
 Open **Wishlist > Categories** and choose **Rename** beside a category. Review the item count, enter a unique name and choose **Rename Category**. The change applies to all matching items across all wishlist owners. Empty saved categories can also be renamed.
