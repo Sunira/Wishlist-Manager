@@ -2,6 +2,8 @@
 
 Keep gift ideas from different shops on one WordPress page. Save a photo, a price and a link, then add a note about the size, color or style you’d like. When someone asks what you want for your birthday, send them one link.
 
+With [**Quick Add**](#set-up-quick-add), you can save an idea while you shop. Click the bookmark on a product page, review the photo, price and link it finds, then save the item to your wishlist.
+
 ![A wishlist with a watercolor set and two rings, with search, category, price and sorting controls above the photos](.github/screenshots/desktop.jpg)
 
 ## Make your first wishlist
@@ -29,7 +31,7 @@ On a phone, tap **Filters** and swipe sideways through the controls. Tap **Done*
 
 <br clear="right">
 
-## Save an idea while you shop
+## Set up Quick Add
 
 In **Wishlist → Add New**, find **Browser Quick Add**. Drag **Quick Add to Wishlist** to your browser’s bookmarks bar. You only need to do this once.
 
