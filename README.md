@@ -79,6 +79,12 @@ When clicked on a product page:
 - Data is stored in your local WordPress database
 - No external tracking or third-party data sharing by default
 
+## Version 1.0.9
+
+Open **Wishlist > Categories** and choose **Rename** beside a category. Review the item count, enter a unique name and choose **Rename Category**. The change applies to all matching items across all wishlist owners. Empty saved categories can also be renamed.
+
+If a shortcode or block filters by the old category name, update its settings separately.
+
 ## Version 1.0.8
 
 Search, sorting and reset now respect each list's owner, categories and item limit. Multiple lists can share a page. Clear any cached wishlist pages when upgrading so that the filter controls and script use the same version.

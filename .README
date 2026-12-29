@@ -4,7 +4,7 @@ A WordPress plugin for keeping a personal wishlist inside your own site, with a 
 
 ## Release Info
 
-- Current version: `1.0.8`
+- Current version: `1.0.9`
 - Requires WordPress: `6.0+`
 - Requires PHP: `7.4+`
 - License: `GPLv2 or later`
@@ -225,6 +225,12 @@ Available options include:
 - currency symbol
 - currency position
 - custom CSS
+
+## Version 1.0.9
+
+Open **Wishlist > Categories** and choose **Rename** beside a category. Review the item count, enter a unique name and choose **Rename Category**. The change applies to all matching items across all wishlist owners. Empty saved categories can also be renamed.
+
+If a shortcode or block filters by the old category name, update its settings separately.
 
 ## Recent Improvements In 1.0.7
 
