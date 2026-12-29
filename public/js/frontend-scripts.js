@@ -141,49 +141,31 @@
 			var $grid = $list.find('.personal-wishlist-grid');
 			var regex = new RegExp('(' + escapeRegex(searchTerm) + ')', 'gi');
 
-			// Highlight in titles
-			$grid.find('.wishlist-card-title').each(function() {
-				var $this = $(this);
-				var text = $this.text();
-				var highlightedText = text.replace(regex, '<mark class="pwm-highlight">$1</mark>');
-				$this.html(highlightedText);
-			});
-
-			// Highlight in categories
-			$grid.find('.wishlist-card-category').each(function() {
-				var $this = $(this);
-				var text = $this.text();
-				var highlightedText = text.replace(regex, '<mark class="pwm-highlight">$1</mark>');
-				$this.html(highlightedText);
-			});
-
-			// Highlight in reasons
-			$grid.find('.wishlist-card-reason').each(function() {
-				var $this = $(this);
-				var html = $this.html();
-				// Only highlight text nodes, not HTML tags
-				var tempDiv = $('<div>').html(html);
-				highlightTextNodes(tempDiv[0], regex);
-				$this.html(tempDiv.html());
-			});
-		}
-
-		function highlightTextNodes(node, regex) {
-			if (node.nodeType === 3) {
-				// Text node
-				var text = node.nodeValue;
-				if (regex.test(text)) {
-					var highlightedText = text.replace(regex, '<mark class="pwm-highlight">$1</mark>');
-					var span = document.createElement('span');
-					span.innerHTML = highlightedText;
-					node.parentNode.replaceChild(span, node);
+			$grid.find('.wishlist-card-title, .wishlist-card-category, .wishlist-card-reason').each(function() {
+				var walker = document.createTreeWalker(this, NodeFilter.SHOW_TEXT);
+				var nodes = [];
+				while (walker.nextNode()) {
+					nodes.push(walker.currentNode);
 				}
-			} else if (node.nodeType === 1 && node.nodeName !== 'SCRIPT' && node.nodeName !== 'STYLE') {
-				// Element node
-				for (var i = 0; i < node.childNodes.length; i++) {
-					highlightTextNodes(node.childNodes[i], regex);
-				}
-			}
+				nodes.forEach(function(node) {
+					var parts = node.nodeValue.split(regex);
+					if (parts.length === 1) {
+						return;
+					}
+					var fragment = document.createDocumentFragment();
+					parts.forEach(function(text, index) {
+						if (index % 2) {
+							var mark = document.createElement('mark');
+							mark.className = 'pwm-highlight';
+							mark.textContent = text;
+							fragment.appendChild(mark);
+						} else {
+							fragment.appendChild(document.createTextNode(text));
+						}
+					});
+					node.parentNode.replaceChild(fragment, node);
+				});
+			});
 		}
 
 		function escapeRegex(string) {

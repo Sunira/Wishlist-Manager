@@ -710,7 +710,7 @@ jQuery(document).ready(function($) {
 			});
 
 			if (!exists) {
-				$('#category option[value="__new__"]').before('<option value="' + newCat + '" selected>' + newCat + '</option>');
+				$('#category option[value="__new__"]').before(new Option(newCat, newCat, true, true));
 			}
 
 			$('#new-category-field').slideUp(200);
