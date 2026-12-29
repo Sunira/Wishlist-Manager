@@ -49,6 +49,7 @@ A focused WordPress plugin for running a clean, personal wishlist with fast fron
 - `category`: single category filter
 - `categories`: comma-separated categories
 - `sort`: `alphabetical`, `price_asc`, `price_desc`, `date_desc` (default `date_desc`)
+- `per_page` accepts 1 to 100 items per page. Omit it or use 0 for a continuous list.
 - `limit`: max number of items
 - `user_id`: target user list
 - `show_filters`: `true` / `false`
@@ -78,6 +79,10 @@ When clicked on a product page:
 
 - Data is stored in your local WordPress database
 - No external tracking or third-party data sharing by default
+
+## Version 1.2.0
+
+Enable pagination with Items per page in the block sidebar or shortcode generator. For example, `[personal_wishlist per_page="12" limit="50"]` displays up to 50 matches across five pages. Changing a filter returns to page one. Pagination needs JavaScript. The release also corrects the import form verification field, adds a configurable Quick Add upload limit and displays the last successful save. Clear cached wishlist pages after upgrading.
 
 ## Version 1.1.0
 
