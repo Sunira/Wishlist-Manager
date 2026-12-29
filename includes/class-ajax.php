@@ -320,6 +320,7 @@ class PWM_Ajax {
 				wp_die(__('Unable to save wishlist item.', 'personal-wishlist-manager'), 500);
 			}
 
+			update_option('pwm_quick_last_used', time(), false);
 			if (is_user_logged_in() && current_user_can('manage_wishlist_items')) {
 				$redirect_url = add_query_arg(
 					array(
@@ -667,7 +668,7 @@ class PWM_Ajax {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$limit = min(5 * MB_IN_BYTES, wp_max_upload_size());
+		$limit = min(max(1, min(5, (int) get_option('pwm_image_limit_mb', 5))) * MB_IN_BYTES, wp_max_upload_size());
 		$tmp = wp_tempnam('wishlist-image');
 		$failed = new WP_Error('download', __('The image could not be downloaded.', 'personal-wishlist-manager'));
 		if (!$tmp) {

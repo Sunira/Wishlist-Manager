@@ -23,11 +23,13 @@ if (isset($_POST['pwm_save_settings'])) {
 	check_admin_referer('pwm_settings_nonce');
 
 	if ($active_tab === 'display') {
-		update_option('pwm_default_columns', intval($_POST['pwm_default_columns']));
-		update_option('pwm_items_per_page', max(1, min(100, (int) $_POST['pwm_items_per_page'])));
-		update_option('pwm_default_sort', sanitize_text_field($_POST['pwm_default_sort']));
-		update_option('pwm_currency_symbol', sanitize_text_field($_POST['pwm_currency_symbol']));
-		update_option('pwm_currency_position', sanitize_text_field($_POST['pwm_currency_position']));
+		$sort = sanitize_text_field(wp_unslash($_POST['pwm_default_sort'] ?? ''));
+		$position = sanitize_text_field(wp_unslash($_POST['pwm_currency_position'] ?? ''));
+		update_option('pwm_default_columns', max(1, min(4, (int) ($_POST['pwm_default_columns'] ?? 3))));
+		update_option('pwm_items_per_page', max(1, min(100, (int) ($_POST['pwm_items_per_page'] ?? 20))));
+		update_option('pwm_default_sort', isset(pwm_get_sort_options()[$sort]) ? $sort : 'date_desc');
+		update_option('pwm_currency_symbol', sanitize_text_field(wp_unslash($_POST['pwm_currency_symbol'] ?? '$')));
+		update_option('pwm_currency_position', 'after' === $position ? 'after' : 'before');
 	} elseif ($active_tab === 'advanced') {
 		$mode = sanitize_key(wp_unslash($_POST['pwm_quick_mode'] ?? 'login'));
 		if (!in_array($mode, array('login', 'disabled', 'guest'), true)) {
@@ -41,11 +43,13 @@ if (isset($_POST['pwm_save_settings'])) {
 			update_option('pwm_quick_owner', get_current_user_id(), false);
 		}
 		update_option('pwm_quick_mode', $mode);
-		update_option('pwm_custom_css', wp_strip_all_tags(wp_unslash($_POST['pwm_custom_css'])));
+		update_option('pwm_image_limit_mb', max(1, min(5, (int) ($_POST['pwm_image_limit_mb'] ?? 5))));
+		update_option('pwm_custom_css', wp_strip_all_tags(wp_unslash($_POST['pwm_custom_css'] ?? '')));
 		update_option('pwm_delete_on_uninstall', isset($_POST['pwm_delete_on_uninstall']) ? true : false);
 	}
 
-	pwm_admin_notice(__('Settings saved successfully.', 'personal-wishlist-manager'), 'success');
+	// This view is rendered after the admin_notices hook.
+	echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Settings saved successfully.', 'personal-wishlist-manager') . '</p></div>';
 }
 
 // Get current settings
@@ -371,6 +375,14 @@ $categories = $db->get_categories();
 				<option value="disabled" <?php selected($mode, 'disabled'); ?>><?php esc_html_e('Disabled', 'personal-wishlist-manager'); ?></option>
 				<option value="guest" <?php selected($mode, 'guest'); ?>><?php esc_html_e('Allow signed-out use with a private bookmarklet', 'personal-wishlist-manager'); ?></option>
 			</select>
+			<p>
+				<label for="pwm-limit-mb"><?php esc_html_e('Maximum image size in MB', 'personal-wishlist-manager'); ?></label>
+				<input type="number" min="1" max="5" id="pwm-limit-mb" name="pwm_image_limit_mb" value="<?php echo (int) get_option('pwm_image_limit_mb', 5); ?>">
+				<?php esc_html_e('The site upload limit also applies.', 'personal-wishlist-manager'); ?>
+			</p>
+			<?php if ($last_used = get_option('pwm_quick_last_used')) : ?>
+				<p><?php printf(esc_html__('Last successful Quick Add on %s', 'personal-wishlist-manager'), esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'), (int) $last_used))); ?></p>
+			<?php endif; ?>
 			<p><?php esc_html_e('Anyone with the guest bookmarklet can add items and images under the administrator who enables it. Use it only on trusted sites.', 'personal-wishlist-manager'); ?></p>
 			<label><input type="checkbox" name="pwm_rotate_token" value="1"> <?php esc_html_e('Revoke existing bookmarklets on save', 'personal-wishlist-manager'); ?></label>
 			<p><?php esc_html_e('After changing access or revoking bookmarks, copy a new one from Add New Item.', 'personal-wishlist-manager'); ?></p>

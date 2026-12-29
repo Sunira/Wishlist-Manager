@@ -35,6 +35,8 @@ if ($delete_data) {
 	delete_option('pwm_quick_add_token');
 	delete_option('pwm_quick_owner');
 	delete_option('pwm_quick_mode');
+	delete_option('pwm_image_limit_mb');
+	delete_option('pwm_quick_last_used');
 
 	// Delete transients
 	delete_transient('pwm_activation_notice');
