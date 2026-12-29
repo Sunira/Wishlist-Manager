@@ -269,13 +269,14 @@ class PWM_Admin {
 		}
 
 		// Handle bulk delete
-		if (isset($_POST['action']) && $_POST['action'] === 'bulk-delete' && isset($_POST['items'])) {
-			check_admin_referer('bulk-wishlist-items');
+		$bulk_delete = 'bulk-delete' === ($_POST['action'] ?? '') || 'bulk-delete' === ($_POST['action2'] ?? '');
+		if ($bulk_delete && 'wishlist' === ($_POST['page'] ?? '') && is_array($_POST['items'] ?? null)) {
+			check_admin_referer('bulk-items');
 
 			$db = PWM_Database::get_instance();
 			$deleted_count = 0;
 
-			foreach ($_POST['items'] as $item_id) {
+			foreach (array_unique(array_filter($_POST['items'], 'is_numeric')) as $item_id) {
 				if ($db->delete_item(intval($item_id))) {
 					$deleted_count++;
 					do_action('pwm_item_deleted', intval($item_id));

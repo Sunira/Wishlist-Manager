@@ -165,7 +165,7 @@ class PWM_Items_List_Table extends WP_List_Table {
 		$per_page = max(1, min(100, (int) get_option('pwm_items_per_page', 20)));
 
 		// Get search query
-		$search = isset($_REQUEST['s']) ? sanitize_text_field($_REQUEST['s']) : '';
+		$search = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
 
 		// Get sort parameters
 		$orderby = isset($_REQUEST['orderby']) ? sanitize_text_field($_REQUEST['orderby']) : 'created_at';
@@ -249,9 +249,10 @@ $list_table->prepare_items();
 
 	<form method="get">
 		<input type="hidden" name="page" value="wishlist">
-		<?php
-		$list_table->search_box(__('Search Items', 'personal-wishlist-manager'), 'pwm-search');
-		$list_table->display();
-		?>
+		<?php $list_table->search_box(__('Search Items', 'personal-wishlist-manager'), 'pwm-search'); ?>
+	</form>
+	<form method="post" action="<?php echo esc_url(pwm_get_admin_url()); ?>">
+		<input type="hidden" name="page" value="wishlist">
+		<?php $list_table->display(); ?>
 	</form>
 </div>
