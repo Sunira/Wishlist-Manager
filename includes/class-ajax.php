@@ -156,22 +156,19 @@ class PWM_Ajax {
 	public function ajax_filter_items() {
 		check_ajax_referer('pwm_frontend_nonce', 'nonce');
 
+		$scope = wp_unslash($_POST['scope'] ?? '');
+		$signature = $_POST['signature'] ?? '';
+		if (!is_string($scope) || !is_string($signature) || !hash_equals(wp_hash($scope), $signature)) {
+			wp_send_json_error(array('message' => __('Refresh the wishlist and try again.', 'personal-wishlist-manager')), 403);
+		}
+
 		// Get filter parameters
-		$search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : '';
-		$category = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : '';
+		$search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+		$category = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
 		$min_price = isset($_POST['min_price']) ? floatval($_POST['min_price']) : 0;
 		$max_price = isset($_POST['max_price']) ? floatval($_POST['max_price']) : 999999;
 		$sort = isset($_POST['sort']) ? sanitize_text_field($_POST['sort']) : get_option('pwm_default_sort', 'date_desc');
-		$columns = isset($_POST['columns']) ? intval($_POST['columns']) : 3;
-
-		// Get sort parameters
-		$sort_params = pwm_get_sort_params($sort);
-
-		// Build query args
-		$query_args = array(
-			'orderby' => $sort_params['orderby'],
-			'order' => $sort_params['order']
-		);
+		$query_args = array_merge(json_decode($scope, true), pwm_get_sort_params($sort));
 
 		// Add search filter - search in title, category, and reason
 		if (!empty($search)) {
@@ -179,7 +176,7 @@ class PWM_Ajax {
 		}
 
 		// Add category filter
-		if (!empty($category)) {
+		if ($category !== '' && !isset($query_args['category'])) {
 			$query_args['category'] = $category;
 		}
 
@@ -191,7 +188,7 @@ class PWM_Ajax {
 
 		// Get filtered items
 		$db = PWM_Database::get_instance();
-		$items = $db->get_items($query_args);
+		$items = $db->get_items(apply_filters('pwm_query_args', $query_args));
 		$total_count = count($items);
 
 		// Generate HTML for items

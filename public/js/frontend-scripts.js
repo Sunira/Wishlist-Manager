@@ -82,7 +82,9 @@
 					min_price: minPrice || 0,
 					max_price: maxPrice || 999999,
 					sort: sortValue,
-					columns: columns
+					columns: columns,
+					scope: $('.personal-wishlist-container').attr('data-scope'),
+					signature: $('.personal-wishlist-container').attr('data-signature')
 				},
 				success: function(response) {
 					if (response.success) {

@@ -125,6 +125,12 @@ class PWM_Shortcode {
 			$query_args['limit'] = 6;
 		}
 
+		// Bind filter requests to the original list constraints.
+		$scope = $query_args;
+		unset($scope['orderby'], $scope['order']);
+		$scope_json = wp_json_encode($scope);
+		$filter_options['categories'] = $scope['categories'] ?? (isset($scope['category']) ? array($scope['category']) : array());
+
 		// Apply filter to allow modification of query args
 		$query_args = apply_filters('pwm_query_args', $query_args);
 
@@ -139,7 +145,7 @@ class PWM_Shortcode {
 		// Apply action before grid
 		do_action('pwm_before_grid', $items, $atts);
 
-		echo '<div class="personal-wishlist-container' . ($preview_mode ? ' pwm-editor-preview' : '') . '" data-sort="' . esc_attr($sort) . '" data-columns="' . esc_attr($columns) . '">';
+		echo '<div class="personal-wishlist-container' . ($preview_mode ? ' pwm-editor-preview' : '') . '" data-scope="' . esc_attr($scope_json) . '" data-signature="' . esc_attr(wp_hash($scope_json)) . '" data-sort="' . esc_attr($sort) . '" data-columns="' . esc_attr($columns) . '">';
 
 		// Render filters (only if show_filters is true)
 		if ($show_filters) {

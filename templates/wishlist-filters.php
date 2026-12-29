@@ -23,6 +23,11 @@ if (!isset($filter_options)) {
 // Get available categories and price range
 $db = PWM_Database::get_instance();
 $categories = $db->get_categories();
+if (!empty($filter_options['categories'])) {
+	$categories = array_filter($categories, static function ($entry) use ($filter_options) {
+		return in_array($entry->category, $filter_options['categories'], true);
+	});
+}
 $price_range = $db->get_price_range();
 $default_sort = $filter_options['default_sort'] ?? get_option('pwm_default_sort', 'date_desc');
 ?>
