@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "personal-wishlist-manager/wishlist",
+  "title": "Personal Wishlist",
+  "description": "Display wishlist items filtered by categories",
+  "category": "widgets",
+  "icon": "heart",
+  "keywords": ["wishlist", "products", "shopping"],
+  "textdomain": "personal-wishlist-manager",
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "attributes": {
+    "categories": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "columns": { "type": "number", "default": 3 },
+    "sort": { "type": "string", "default": "date_desc" },
+    "limit": { "type": "number", "default": -1 },
+    "showFilters": { "type": "boolean", "default": true },
+    "userId": { "type": "number", "default": 0 }
+  },
+  "editorScript": "pwm-wishlist-block",
+  "editorStyle": "pwm-wishlist-block-editor",
+  "style": "pwm-frontend-styles"
+}

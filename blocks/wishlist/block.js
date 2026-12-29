@@ -17,48 +17,14 @@
 	var SelectControl = wp.components.SelectControl;
 	var ToggleControl = wp.components.ToggleControl;
 	var CheckboxControl = wp.components.CheckboxControl;
-	var ServerSideRender = wp.serverSideRender;
+	var ServerSideRender = wp.serverSideRender.ServerSideRender || wp.serverSideRender;
 
 	/**
 	 * Register Personal Wishlist Block
 	 */
 	registerBlockType('personal-wishlist-manager/wishlist', {
-		title: 'Personal Wishlist',
-		description: 'Display wishlist items filtered by categories',
-		icon: 'heart',
-		category: 'widgets',
-		keywords: ['wishlist', 'products', 'shopping'],
-		supports: {
-			html: false,
-			align: ['wide', 'full']
-		},
-
-		attributes: {
-			categories: {
-				type: 'array',
-				default: []
-			},
-			columns: {
-				type: 'number',
-				default: 3
-			},
-			sort: {
-				type: 'string',
-				default: 'date_desc'
-			},
-			limit: {
-				type: 'number',
-				default: -1
-			},
-			showFilters: {
-				type: 'boolean',
-				default: true
-			},
-			userId: {
-				type: 'number',
-				default: 0
-			}
-		},
+		apiVersion: pwmBlockData.apiVersion,
+		attributes: pwmBlockData.attributes,
 
 		/**
 		 * Edit function - renders the block in the editor
@@ -276,9 +242,7 @@
 			// Return the complete editor UI
 			return el(Fragment, {},
 				inspectorControls,
-				el('div', {
-					className: 'wp-block-personal-wishlist-manager-wishlist'
-				},
+				el('div', wp.blockEditor.useBlockProps(),
 					blockPreview
 				)
 			);

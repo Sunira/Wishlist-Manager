@@ -46,43 +46,7 @@ class PWM_Blocks {
 	 * Register Gutenberg blocks
 	 */
 	public function register_blocks() {
-		// Register wishlist block
-		register_block_type('personal-wishlist-manager/wishlist', array(
-			'attributes' => array(
-				'categories' => array(
-					'type' => 'array',
-					'default' => array()
-				),
-				'columns' => array(
-					'type' => 'number',
-					'default' => get_option('pwm_default_columns', 3)
-				),
-				'sort' => array(
-					'type' => 'string',
-					'default' => get_option('pwm_default_sort', 'date_desc')
-				),
-				'limit' => array(
-					'type' => 'number',
-					'default' => -1
-				),
-				'showFilters' => array(
-					'type' => 'boolean',
-					'default' => get_option('pwm_show_filters', true)
-				),
-				'userId' => array(
-					'type' => 'number',
-					'default' => 0
-				)
-			),
-			'render_callback' => array($this, 'render_wishlist_block')
-		));
-	}
-
-	/**
-	 * Enqueue block editor assets
-	 */
-	public function enqueue_block_editor_assets() {
-		wp_enqueue_style(
+		wp_register_style(
 			'pwm-frontend-styles',
 			PWM_PLUGIN_URL . 'public/css/frontend-styles.css',
 			array(),
@@ -90,7 +54,7 @@ class PWM_Blocks {
 		);
 
 		// Enqueue block JavaScript
-		wp_enqueue_script(
+		wp_register_script(
 			'pwm-wishlist-block',
 			PWM_PLUGIN_URL . 'blocks/wishlist/block.js',
 			array(
@@ -105,15 +69,35 @@ class PWM_Blocks {
 		);
 
 		// Enqueue block editor styles
-		wp_enqueue_style(
+		wp_register_style(
 			'pwm-wishlist-block-editor',
 			PWM_PLUGIN_URL . 'blocks/wishlist/editor.css',
 			array(),
 			PWM_VERSION
 		);
 
+		$directory = PWM_PLUGIN_DIR . 'blocks/wishlist';
+		$metadata = wp_json_file_decode($directory . '/block.json', array('associative' => true));
+		$attributes = $metadata['attributes'];
+		$attributes['columns']['default'] = (int) get_option('pwm_default_columns', 3);
+		$attributes['sort']['default'] = get_option('pwm_default_sort', 'date_desc');
+		$attributes['showFilters']['default'] = (bool) get_option('pwm_show_filters', true);
+		register_block_type($directory, array(
+			'attributes' => $attributes,
+			'api_version' => version_compare(get_bloginfo('version'), '6.3', '<') ? 2 : $metadata['apiVersion'],
+			'render_callback' => array($this, 'render_wishlist_block'),
+		));
+	}
+
+	public function enqueue_block_editor_assets() {
+		$type = WP_Block_Type_Registry::get_instance()->get_registered('personal-wishlist-manager/wishlist');
+		if (!$type) {
+			return;
+		}
 		// Localize block data
 		wp_localize_script('pwm-wishlist-block', 'pwmBlockData', array(
+			'attributes' => $type->attributes,
+			'apiVersion' => $type->api_version,
 			'categories' => $this->get_block_categories_data(),
 			'sortOptions' => $this->get_block_sort_options()
 		));
@@ -201,6 +185,6 @@ class PWM_Blocks {
 		// Apply filter to allow modification of block output
 		$html = apply_filters('pwm_block_render', $html, $attributes);
 
-		return $html;
+		return '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>';
 	}
 }
