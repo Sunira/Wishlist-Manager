@@ -227,15 +227,15 @@ class PWM_Admin {
 			$item_id = isset($_GET['item']) ? intval($_GET['item']) : 0;
 			$is_edit = $item_id > 0;
 
-			// Get form data
-			$data = array(
+			// WordPress adds slashes to request data, including apostrophes in categories.
+			$data = wp_unslash(array(
 				'title' => isset($_POST['title']) ? $_POST['title'] : '',
 				'category' => isset($_POST['category']) ? $_POST['category'] : '',
 				'image_url' => isset($_POST['image_url']) ? $_POST['image_url'] : '',
 				'product_url' => isset($_POST['product_url']) ? $_POST['product_url'] : '',
 				'price' => isset($_POST['price']) ? $_POST['price'] : '',
 				'reason' => isset($_POST['reason']) ? $_POST['reason'] : ''
-			);
+			));
 
 			// Validate data
 			$errors = pwm_validate_item_data($data);
