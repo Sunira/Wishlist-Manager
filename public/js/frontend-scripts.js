@@ -7,16 +7,22 @@
 (function($) {
 	'use strict';
 
-	$(document).ready(function() {
+	$(function() {
+		$('.personal-wishlist-container').each(function() {
+			initWishlist($(this));
+		});
+	});
+
+	function initWishlist($list) {
 
 		/**
 		 * Real-time filtering with debounce
 		 */
 		var filterTimeout;
-		var currentSearchTerm = '';
+		var pendingRequest;
 		var mobileFilterQuery = window.matchMedia('(max-width: 768px)');
-		var defaultSortValue = $('.personal-wishlist-container').data('sort') || 'date_desc';
-		var priceInputSelector = '#pwm-min-price-filter, #pwm-max-price-filter';
+		var defaultSortValue = $list.data('sort') || 'date_desc';
+		var priceInputSelector = '[data-control="pwm-min-price-filter"], [data-control="pwm-max-price-filter"]';
 
 		function sanitizePriceString(value) {
 			if (typeof value !== 'string') {
@@ -58,20 +64,23 @@
 		}
 
 		function applyFilters() {
-			var searchValue = $('#pwm-search-filter').val();
-			var categoryValue = $('#pwm-category-filter').val();
-			var minPrice = $('#pwm-min-price-filter').val();
-			var maxPrice = $('#pwm-max-price-filter').val();
-			var sortValue = $('#pwm-sort-filter').val() || defaultSortValue;
-			var columns = $('.personal-wishlist-container').data('columns') || 3;
+			var searchValue = $list.find('[data-control="pwm-search-filter"]').val();
+			var categoryValue = $list.find('[data-control="pwm-category-filter"]').val();
+			var minPrice = $list.find('[data-control="pwm-min-price-filter"]').val();
+			var maxPrice = $list.find('[data-control="pwm-max-price-filter"]').val();
+			var sortValue = $list.find('[data-control="pwm-sort-filter"]').val() || defaultSortValue;
+			var columns = $list.data('columns') || 3;
 
-			currentSearchTerm = searchValue;
+			clearTimeout(filterTimeout);
+			if (pendingRequest) {
+				pendingRequest.abort();
+			}
 
 			// Show loading state
-			$('#pwm-grid').addClass('pwm-loading');
+			$list.find('.personal-wishlist-grid').addClass('pwm-loading');
 
 			// Make AJAX request
-			$.ajax({
+			pendingRequest = $.ajax({
 				url: pwmFrontend.ajaxurl,
 				type: 'POST',
 				data: {
@@ -83,21 +92,21 @@
 					max_price: maxPrice || 999999,
 					sort: sortValue,
 					columns: columns,
-					scope: $('.personal-wishlist-container').attr('data-scope'),
-					signature: $('.personal-wishlist-container').attr('data-signature')
+					scope: $list.attr('data-scope'),
+					signature: $list.attr('data-signature')
 				},
 				success: function(response) {
 					if (response.success) {
 						// Update grid HTML
-						$('#pwm-grid').html(response.data.html);
+						$list.find('.personal-wishlist-grid').html(response.data.html);
 
 						// Update count
 						if (response.data.count === 0) {
-							$('.wishlist-results-count').text('No items found');
+							$list.find('.wishlist-results-count').text('No items found');
 						} else if (response.data.count === 1) {
-							$('.wishlist-results-count').text('Showing 1 item');
+							$list.find('.wishlist-results-count').text('Showing 1 item');
 						} else {
-							$('.wishlist-results-count').text('Showing ' + response.data.count + ' items');
+							$list.find('.wishlist-results-count').text('Showing ' + response.data.count + ' items');
 						}
 
 						// Highlight search terms if present
@@ -112,10 +121,13 @@
 				},
 				complete: function() {
 					// Remove loading state
-					$('#pwm-grid').removeClass('pwm-loading');
+					$list.find('.personal-wishlist-grid').removeClass('pwm-loading');
 				},
-				error: function() {
-					$('#pwm-grid').removeClass('pwm-loading');
+				error: function(request, status) {
+					if (status === 'abort') {
+						return;
+					}
+					$list.find('.personal-wishlist-grid').removeClass('pwm-loading');
 					alert('An error occurred while filtering items. Please try again.');
 				}
 			});
@@ -126,7 +138,7 @@
 				return;
 			}
 
-			var $grid = $('#pwm-grid');
+			var $grid = $list.find('.personal-wishlist-grid');
 			var regex = new RegExp('(' + escapeRegex(searchTerm) + ')', 'gi');
 
 			// Highlight in titles
@@ -179,13 +191,13 @@
 		}
 
 		function updateActiveFilters() {
-			var searchValue = $('#pwm-search-filter').val();
-			var categoryValue = $('#pwm-category-filter').val();
-			var minPrice = $('#pwm-min-price-filter').val();
-			var maxPrice = $('#pwm-max-price-filter').val();
-			var minPriceDefault = parseFloat($('#pwm-min-price-filter').data('default-value'));
-			var maxPriceDefault = parseFloat($('#pwm-max-price-filter').data('default-value'));
-			var sortValue = $('#pwm-sort-filter').val();
+			var searchValue = $list.find('[data-control="pwm-search-filter"]').val();
+			var categoryValue = $list.find('[data-control="pwm-category-filter"]').val();
+			var minPrice = $list.find('[data-control="pwm-min-price-filter"]').val();
+			var maxPrice = $list.find('[data-control="pwm-max-price-filter"]').val();
+			var minPriceDefault = parseFloat($list.find('[data-control="pwm-min-price-filter"]').data('default-value'));
+			var maxPriceDefault = parseFloat($list.find('[data-control="pwm-max-price-filter"]').data('default-value'));
+			var sortValue = $list.find('[data-control="pwm-sort-filter"]').val();
 			var activeFilterCount = 0;
 
 			if (searchValue) {
@@ -208,7 +220,7 @@
 				activeFilterCount += 1;
 			}
 
-			var $inlineReset = $('#pwm-inline-reset-wrap');
+			var $inlineReset = $list.find('[data-control="pwm-inline-reset-wrap"]');
 
 			if (activeFilterCount > 0) {
 				$inlineReset.show();
@@ -220,7 +232,7 @@
 		}
 
 		function updateMobileFilterCount(count) {
-			var $count = $('#pwm-mobile-filter-count');
+			var $count = $list.find('[data-control="pwm-mobile-filter-count"]');
 			if (!$count.length) {
 				return;
 			}
@@ -233,20 +245,20 @@
 		}
 
 		function setMobileFiltersOpen(isOpen) {
-			var $wrapper = $('.wishlist-filters-wrapper');
-			var $toggle = $('#pwm-mobile-filter-toggle');
+			var $wrapper = $list.find('.wishlist-filters-wrapper');
+			var $toggle = $list.find('[data-control="pwm-mobile-filter-toggle"]');
 
 			$wrapper.toggleClass('pwm-mobile-open', isOpen);
 			$toggle.attr('aria-expanded', isOpen ? 'true' : 'false');
 		}
 
 		function syncMobileFiltersState() {
-			if (!$('#pwm-mobile-filter-toggle').length) {
+			if (!$list.find('[data-control="pwm-mobile-filter-toggle"]').length) {
 				return;
 			}
 
 			if (mobileFilterQuery.matches) {
-				if (!$('.wishlist-filters-wrapper').hasClass('pwm-mobile-open')) {
+				if (!$list.find('.wishlist-filters-wrapper').hasClass('pwm-mobile-open')) {
 					setMobileFiltersOpen(false);
 				}
 			} else {
@@ -256,46 +268,45 @@
 
 		syncMobileFiltersState();
 
-		$(document).on('click', '#pwm-mobile-filter-toggle', function() {
-			setMobileFiltersOpen(!$('.wishlist-filters-wrapper').hasClass('pwm-mobile-open'));
+		$list.on('click', '[data-control="pwm-mobile-filter-toggle"]', function() {
+			setMobileFiltersOpen(!$list.find('.wishlist-filters-wrapper').hasClass('pwm-mobile-open'));
 		});
 
-		$(document).on('click', '#pwm-mobile-filter-done', function() {
+		$list.on('click', '[data-control="pwm-mobile-filter-done"]', function() {
 			setMobileFiltersOpen(false);
 		});
 
 		// Filter event listeners
-		$('#pwm-search-filter').on('input', debounce(applyFilters, 300));
-		$('#pwm-category-filter').on('change', applyFilters);
-		$(document).on('input', priceInputSelector, function() {
+		$list.find('[data-control="pwm-search-filter"]').on('input', debounce(applyFilters, 300));
+		$list.find('[data-control="pwm-category-filter"]').on('change', applyFilters);
+		$list.on('input', priceInputSelector, function() {
 			var sanitized = sanitizePriceString($(this).val() || '');
 			if ($(this).val() !== sanitized) {
 				$(this).val(sanitized);
 			}
 		});
 
-		$(document).on('blur change', priceInputSelector, function() {
+		$list.on('blur change', priceInputSelector, function() {
 			$(this).val(normalizePriceInputValue($(this).val() || ''));
 		});
 
-		$(priceInputSelector).on('input', debounce(applyFilters, 500));
-		$('#pwm-sort-filter').on('change', applyFilters);
+		$list.find(priceInputSelector).on('input', debounce(applyFilters, 500));
+		$list.find('[data-control="pwm-sort-filter"]').on('change', applyFilters);
 
 		// Clear all filters
-		$(document).on('click', '.pwm-clear-filters-trigger, #pwm-clear-filters-empty', function() {
-			$('#pwm-search-filter').val('');
-			$('#pwm-category-filter').val('');
-			$('#pwm-min-price-filter').val('');
-			$('#pwm-max-price-filter').val('');
-			$('#pwm-sort-filter').val(defaultSortValue);
-			currentSearchTerm = '';
+		$list.on('click', '.pwm-clear-filters-trigger', function() {
+			$list.find('[data-control="pwm-search-filter"]').val('');
+			$list.find('[data-control="pwm-category-filter"]').val('');
+			$list.find('[data-control="pwm-min-price-filter"]').val('');
+			$list.find('[data-control="pwm-max-price-filter"]').val('');
+			$list.find('[data-control="pwm-sort-filter"]').val(defaultSortValue);
 			applyFilters();
 		});
 
 		/**
 		 * Delete confirmation for wishlist items
 		 */
-		$('.pwm-delete-item').on('click', function(e) {
+		$list.on('click', '.pwm-delete-item', function(e) {
 			if (!confirm('Are you sure you want to delete this item?')) {
 				e.preventDefault();
 				return false;
@@ -305,7 +316,7 @@
 		/**
 		 * Keyboard navigation for cards
 		 */
-		$('.wishlist-card-button').on('keydown', function(e) {
+		$list.on('keydown', '.wishlist-card-button', function(e) {
 			// Allow Space and Enter to activate
 			if (e.which === 32 || e.which === 13) {
 				e.preventDefault();
@@ -329,7 +340,7 @@
 		 * Initialize tooltips (if using a tooltip library)
 		 */
 		if (typeof $.fn.tooltip === 'function') {
-			$('[title]').tooltip({
+			$list.find('[title]').tooltip({
 				position: {
 					my: 'center bottom-10',
 					at: 'center top'
@@ -352,11 +363,11 @@
 				threshold: 0.1
 			});
 
-			$('.wishlist-card').each(function() {
+			$list.find('.wishlist-card').each(function() {
 				fadeObserver.observe(this);
 			});
 		}
 
-	});
+	}
 
 })(jQuery);

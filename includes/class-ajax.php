@@ -196,7 +196,7 @@ class PWM_Ajax {
 		if (empty($items)) {
 			echo '<div class="wishlist-empty-state">';
 			echo '<p>' . esc_html__('No items match your filters.', 'personal-wishlist-manager') . '</p>';
-			echo '<button type="button" id="pwm-clear-filters-empty" class="button">' . esc_html__('Clear filters', 'personal-wishlist-manager') . '</button>';
+			echo '<button type="button" class="button pwm-clear-filters-trigger">' . esc_html__('Clear filters', 'personal-wishlist-manager') . '</button>';
 			echo '</div>';
 		} else {
 			foreach ($items as $item) {

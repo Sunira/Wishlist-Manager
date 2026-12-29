@@ -46,7 +46,7 @@ if (!defined('ABSPATH')) {
 		</div>
 	<?php else : ?>
 		<!-- Items grid -->
-		<div class="personal-wishlist-grid" data-columns="<?php echo esc_attr($columns); ?>" id="pwm-grid">
+		<div class="personal-wishlist-grid" data-columns="<?php echo esc_attr($columns); ?>">
 			<?php foreach ($items as $item) : ?>
 				<?php include PWM_PLUGIN_DIR . 'templates/wishlist-card.php'; ?>
 			<?php endforeach; ?>
