@@ -1,41 +1,52 @@
 # Personal Wishlist Manager
 
-A focused WordPress plugin for running a clean, personal wishlist with fast frontend browsing and lightweight admin management.
+Keep gift ideas from different shops on one WordPress page. Save a photo, a price and a link, then add a note about the size, color or style you’d like. When someone asks what you want for your birthday, send them one link.
 
-## Highlights
+![A wishlist with a watercolor set and two rings, with search, category, price and sorting controls above the photos](.github/screenshots/desktop.jpg)
 
-- Clean admin workflow: list, add, edit, view, delete, and bulk delete items
-- Frontend display via shortcode and Gutenberg block
-- Responsive wishlist grid with mobile-focused filter behavior
-- Filter by search, category, price range, and sort order
-- Browser Quick Add bookmarklet with **editable review form** before save
-- CSV and JSON import and export
-- Custom CSS settings for frontend tweaks
+## Make your first wishlist
 
-## What You Can Store Per Item
+You’ll need a WordPress site where you can install plugins. Version 1.2.2 works with WordPress 6.0 or newer and PHP 7.4 or newer.
 
-- Title
-- Product URL
-- Image URL
-- Price
-- Category
-- Description / reason
+1. **Install the plugin.** If you’re starting here on GitHub, choose **Code → Download ZIP**. In your WordPress dashboard, go to **Plugins → Add Plugin → Upload Plugin**. Choose the ZIP, select **Install Now**, then **Activate Plugin**.
+2. **Add something you like.** Open **Wishlist → Add New**. Enter the item title, price and product link. Pick a category or choose **+ Add New Category**. Use **Choose Image** for a photo from WordPress, or paste an image link.
+3. **Add a personal note.** This part is optional. Try “The small one fits in my travel bag” or “I’d love the blue one in a medium.” Select **Add to Wishlist**.
+4. **Put the list on a page.** Go to **Pages → Add Page** and name it *My Wishlist*. Click **+**, search for **Personal Wishlist** and select the block. Preview the page, then publish it when you’re ready to share.
 
-## Quick Start
+If you already have the plugin installed, use your usual plugin ZIP to update it. Installing a GitHub download alongside an existing copy can give you two copies of the plugin.
 
-1. Upload `personal-wishlist-manager` to `/wp-content/plugins/`
-2. Activate the plugin in WordPress
-3. Go to `Wishlist > Add New` and create an item
-4. Add `[personal_wishlist]` to a page
-5. Open `Wishlist > Settings` to tune layout, filters, and advanced options
+**Before you share**, check your notes. Visitors can read them along with the rest of each item. The default list shows items from all wishlist contributors on your site.
 
-## Frontend Usage
+## Browse the list
 
-### Basic shortcode
+<img align="right" width="204" src=".github/screenshots/mobile.jpg" alt="Phone view with one filter selected and a single pair of headphones showing">
 
-```text
-[personal_wishlist]
-```
+Click a photo to open the shop’s product page in a new tab. The price on your list is the one you saved, so check the shop for the latest price.
+
+Looking for a gift under $50? Enter **50** in **Max price**. Choose a category to narrow the results, or use **Sort By** to see the least expensive ideas first. **Reset** brings back the full list.
+
+On a phone, tap **Filters** and swipe sideways through the controls. Tap **Done** to return to the photos. The number next to **Filters** tells you how many filters are active.
+
+<br clear="right">
+
+## Save an idea while you shop
+
+In **Wishlist → Add New**, find **Browser Quick Add**. Drag **Quick Add to Wishlist** to your browser’s bookmarks bar. You only need to do this once.
+
+While signed in to WordPress, visit a product page and click the bookmark. Check the photo, price and title it found, fill in anything missing and save. You get to review the details before anything goes on your list.
+
+## Keep things organized
+
+- **Rename a category.** Go to **Wishlist → Categories**, choose **Rename** and check how many items will move. Changing *Art* to *Art supplies* updates every item in that category, including other contributors’ items. If you picked the old name in a page’s wishlist block, update that block too.
+- **Update an item.** Open **Wishlist → All Items** and choose **Edit** to change a price, replace a photo or add a note.
+- **Save a copy.** Open **Wishlist → Settings → Import/Export**. Choose **Export to CSV** for a spreadsheet or **Export to JSON** to keep the formatting in your notes. Both save links to photos, so keep the original images too. Importing the same file twice creates duplicates.
+
+## Using the classic editor?
+
+Paste `[personal_wishlist]` on its own line where you want the list to appear. For a page that shows only your books, use `[personal_wishlist category="Books"]`.
+
+<details>
+<summary>More ways to customize your list with shortcodes</summary>
 
 ### Example with options
 
@@ -58,27 +69,10 @@ A focused WordPress plugin for running a clean, personal wishlist with fast fron
 - `show_price`: `true` / `false`
 - `show_sort`: `true` / `false`
 
-## Browser Quick Add (Bookmarklet)
+</details>
 
-Use the Quick Add section in the wishlist item form to copy the bookmarklet.
-
-When clicked on a product page:
-
-1. Page data is captured (title, URL, image, price when available)
-2. A prefilled form opens
-3. You can edit fields
-4. Item is saved only after you submit
-
-## Mobile UX Notes
-
-- Filter panel is optimized for smaller screens
-- Price range fields are mobile-sized and currency formatted
-- Card typography scales up for better readability
-
-## Data + Privacy
-
-- Data is stored in your local WordPress database
-- No external tracking or third-party data sharing by default
+<details>
+<summary>What changed in recent versions</summary>
 
 ## Version 1.2.2
 
@@ -112,15 +106,6 @@ Search, sorting and reset now respect each list's owner, categories and item lim
 
 Use **Wishlist > Settings > Import/Export** to append up to 1,000 items from a plugin export of up to 2 MB. Imports create new records under the importing account with new IDs and timestamps. Repeated imports create duplicates. CSV contains plain text reasons. JSON preserves supported formatting. Both formats reference images by URL.
 
-## Development
+</details>
 
-Main plugin entry:
-
-- `personal-wishlist-manager.php`
-
-Core areas:
-
-- `includes/` (database, admin/frontend logic, AJAX, helpers)
-- `templates/` (frontend rendering)
-- `admin/` (WP admin views/styles/scripts)
-- `public/` (frontend styles/scripts/images)
+[Testing guide](tests/README.md) · GPLv2 or later
