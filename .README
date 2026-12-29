@@ -4,7 +4,7 @@ A WordPress plugin for keeping a personal wishlist inside your own site, with a 
 
 ## Release Info
 
-- Current version: `1.2.1`
+- Current version: `1.2.2`
 - Requires WordPress: `6.0+`
 - Requires PHP: `7.4+`
 - License: `GPLv2 or later`
@@ -226,6 +226,10 @@ Available options include:
 - currency symbol
 - currency position
 - custom CSS
+
+## Version 1.2.2
+
+Wishlist filters stay on one line and scroll horizontally on small screens. Each product image links directly to the listing. The duplicate shopping bag icon has been removed.
 
 ## Version 1.2.1
 

@@ -80,6 +80,10 @@ When clicked on a product page:
 - Data is stored in your local WordPress database
 - No external tracking or third-party data sharing by default
 
+## Version 1.2.2
+
+Wishlist filters stay on one line and scroll horizontally on small screens. Each product image links directly to the listing. The duplicate shopping bag icon has been removed.
+
 ## Version 1.2.1
 
 Wishlist filters now wrap to fit tablet screens and narrow theme columns, keeping Sort By and Reset in view.
