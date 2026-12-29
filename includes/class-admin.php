@@ -108,12 +108,13 @@ class PWM_Admin {
 	 */
 	public function enqueue_admin_assets($hook) {
 		// Only load on plugin pages
-		if (strpos($hook, 'wishlist') === false) {
+		if (!in_array($_GET['page'] ?? '', array('wishlist', 'wishlist-add-new', 'wishlist-categories', 'wishlist-settings'), true)) {
 			return;
 		}
 
-		// Enqueue WordPress media library
-		wp_enqueue_media();
+		if ('wishlist-add-new' === $_GET['page'] || ('wishlist' === $_GET['page'] && in_array($_GET['action'] ?? '', array('add', 'edit'), true))) {
+			wp_enqueue_media();
+		}
 
 		// Enqueue admin styles
 		wp_enqueue_style(

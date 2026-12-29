@@ -39,7 +39,7 @@ class PWM_Frontend {
 	 */
 	private function __construct() {
 		add_action('wp_enqueue_scripts', array($this, 'enqueue_frontend_assets'));
-		add_action('wp_head', array($this, 'output_custom_css'));
+
 	}
 
 	/**
@@ -60,13 +60,19 @@ class PWM_Frontend {
 			return;
 		}
 
-		// Enqueue frontend styles
-		wp_enqueue_style(
-			'pwm-frontend-styles',
-			PWM_PLUGIN_URL . 'public/css/frontend-styles.css',
-			array(),
-			PWM_VERSION
-		);
+		$this->enqueue_list_assets();
+	}
+
+	/** Also handle shortcodes rendered by templates and synced patterns. */
+	public function enqueue_list_assets() {
+		if (wp_script_is('pwm-frontend-scripts', 'enqueued')) {
+			return;
+		}
+		wp_enqueue_style('pwm-frontend-styles');
+		$css = wp_strip_all_tags(get_option('pwm_custom_css', ''));
+		if ($css !== '') {
+			wp_add_inline_style('pwm-frontend-styles', $css);
+		}
 
 		// Enqueue frontend scripts
 		wp_enqueue_script(
@@ -80,18 +86,7 @@ class PWM_Frontend {
 		// Localize script
 		wp_localize_script('pwm-frontend-scripts', 'pwmFrontend', array(
 			'ajaxurl' => admin_url('admin-ajax.php'),
-			'nonce' => wp_create_nonce('pwm_frontend_nonce'),
-			'enableAjax' => get_option('pwm_enable_ajax', true)
+			'nonce' => wp_create_nonce('pwm_frontend_nonce')
 		));
-	}
-
-	/**
-	 * Output custom CSS in head
-	 */
-	public function output_custom_css() {
-		$custom_css = get_option('pwm_custom_css', '');
-		if (!empty($custom_css)) {
-			echo '<style type="text/css">' . wp_strip_all_tags($custom_css) . '</style>';
-		}
 	}
 }

@@ -86,6 +86,10 @@ class PWM_Shortcode {
 		$show_sort = filter_var($atts['show_sort'], FILTER_VALIDATE_BOOLEAN);
 		$preview_mode = filter_var($atts['preview_mode'], FILTER_VALIDATE_BOOLEAN);
 
+		if (!$preview_mode && !is_admin() && !wp_doing_ajax()) {
+			PWM_Frontend::get_instance()->enqueue_list_assets();
+		}
+
 		// Store filter visibility options for use in templates
 		$filter_options = array(
 			'show_filters' => $show_filters,

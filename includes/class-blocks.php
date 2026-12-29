@@ -72,7 +72,7 @@ class PWM_Blocks {
 		wp_register_style(
 			'pwm-wishlist-block-editor',
 			PWM_PLUGIN_URL . 'blocks/wishlist/editor.css',
-			array(),
+			array('pwm-frontend-styles'),
 			PWM_VERSION
 		);
 

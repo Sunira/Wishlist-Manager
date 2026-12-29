@@ -18,6 +18,5 @@
     "userId": { "type": "number", "default": 0 }
   },
   "editorScript": "pwm-wishlist-block",
-  "editorStyle": "pwm-wishlist-block-editor",
-  "style": "pwm-frontend-styles"
+  "editorStyle": "pwm-wishlist-block-editor"
 }
