@@ -29,6 +29,9 @@ verify(count($db->get_items())===4,'Four test records');
 function renderList($attrs=''){return do_shortcode('[personal_wishlist '.$attrs.']');}
 $html=renderList('category="Books" limit="1" user_id="7" sort="price_asc"');
 verify(substr_count($html,'data-item-id=')===1 && strpos($html,'data-item-id="2"')!==false,'Initial scoped wishlist');
+verify(substr_count($html, 'href="https://example.test/product"') === 1 &&
+ preg_match('~<a href="https://example\.test/product"[^>]*>\s*<img [^>]*class="wishlist-card-photo"[^>]*>\s*</a>~', $html),
+ 'Card links to the product once through its image');
 verify(strpos($html,'Showing 1 item')!==false,'Count matches limited list');
 set_current_screen('toplevel_page_wishlist');
 update_option('pwm_items_per_page',2);

@@ -47,16 +47,6 @@ ob_start();
 			<img src="<?php echo esc_url($item->image_url); ?>" alt="<?php echo esc_attr($item->title); ?>" class="wishlist-card-photo">
 		</a>
 		<span class="wishlist-card-price"><?php echo pwm_format_price($item->price); ?></span>
-		<a href="<?php echo esc_url($item->product_url); ?>"
-		   class="wishlist-card-shop-btn"
-		   target="_blank"
-		   rel="noopener noreferrer"
-		   title="<?php _e('View Product', 'personal-wishlist-manager'); ?>">
-			<svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-				<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-				<path d="M3 6h18M16 10a4 4 0 0 1-8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-			</svg>
-		</a>
 	</div>
 
 	<div class="wishlist-card-content">
