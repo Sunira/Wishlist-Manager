@@ -54,7 +54,7 @@ $default_sort = $filter_options['default_sort'] ?? get_option('pwm_default_sort'
 	<div class="wishlist-filters" data-control="pwm-filter-panel" id="<?php echo esc_attr($instance); ?>-pwm-filter-panel">
 		<!-- Search Filter -->
 		<?php if ($filter_options['show_search']) : ?>
-			<div class="filter-group">
+			<div class="filter-group filter-group-search">
 				<label for="<?php echo esc_attr($instance); ?>-pwm-search-filter" class="filter-label">
 					<?php _e('Search', 'personal-wishlist-manager'); ?>
 				</label>
@@ -62,7 +62,7 @@ $default_sort = $filter_options['default_sort'] ?? get_option('pwm_default_sort'
 					type="text"
 					data-control="pwm-search-filter" id="<?php echo esc_attr($instance); ?>-pwm-search-filter"
 					class="filter-input"
-					placeholder="<?php esc_attr_e('Search title, category, or reason...', 'personal-wishlist-manager'); ?>"
+					placeholder="<?php esc_attr_e('Search…', 'personal-wishlist-manager'); ?>"
 					autocomplete="off"
 				>
 			</div>
@@ -88,42 +88,34 @@ $default_sort = $filter_options['default_sort'] ?? get_option('pwm_default_sort'
 		<!-- Price Range Filter -->
 		<?php if ($filter_options['show_price']) : ?>
 			<div class="filter-group filter-group-price">
-				<label class="filter-label">
-					<?php _e('Price Range', 'personal-wishlist-manager'); ?>
+				<label for="<?php echo esc_attr($instance); ?>-pwm-min-price-filter" class="filter-label">
+					<?php _e('Min price', 'personal-wishlist-manager'); ?>
 				</label>
-					<div class="price-inputs">
-							<div class="price-input-wrapper price-input-min">
-								<label for="<?php echo esc_attr($instance); ?>-pwm-min-price-filter" class="price-input-label">
-									<?php _e('Min', 'personal-wishlist-manager'); ?>
-								</label>
-								<input
-									type="text"
-									inputmode="decimal"
-									data-control="pwm-min-price-filter" id="<?php echo esc_attr($instance); ?>-pwm-min-price-filter"
-									class="filter-input price-input"
-								placeholder="0"
-								pattern="[0-9]*[.]?[0-9]*"
-								data-default-value="<?php echo esc_attr($price_range['min']); ?>"
-								value="<?php echo esc_attr($price_range['min']); ?>"
-							>
-						</div>
-						<span class="price-separator">-</span>
-							<div class="price-input-wrapper price-input-max">
-								<label for="<?php echo esc_attr($instance); ?>-pwm-max-price-filter" class="price-input-label">
-									<?php _e('Max', 'personal-wishlist-manager'); ?>
-								</label>
-								<input
-									type="text"
-									inputmode="decimal"
-									data-control="pwm-max-price-filter" id="<?php echo esc_attr($instance); ?>-pwm-max-price-filter"
-								class="filter-input price-input"
-								placeholder="0"
-								pattern="[0-9]*[.]?[0-9]*"
-								data-default-value="<?php echo esc_attr($price_range['max']); ?>"
-								value="<?php echo esc_attr($price_range['max']); ?>"
-							>
-						</div>
-				</div>
+				<input
+					type="text"
+					inputmode="decimal"
+					data-control="pwm-min-price-filter" id="<?php echo esc_attr($instance); ?>-pwm-min-price-filter"
+					class="filter-input price-input"
+					placeholder="0"
+					pattern="[0-9]*[.]?[0-9]*"
+					data-default-value="<?php echo esc_attr($price_range['min']); ?>"
+					value="<?php echo esc_attr($price_range['min']); ?>"
+				>
+			</div>
+			<div class="filter-group filter-group-price">
+				<label for="<?php echo esc_attr($instance); ?>-pwm-max-price-filter" class="filter-label">
+					<?php _e('Max price', 'personal-wishlist-manager'); ?>
+				</label>
+				<input
+					type="text"
+					inputmode="decimal"
+					data-control="pwm-max-price-filter" id="<?php echo esc_attr($instance); ?>-pwm-max-price-filter"
+					class="filter-input price-input"
+					placeholder="0"
+					pattern="[0-9]*[.]?[0-9]*"
+					data-default-value="<?php echo esc_attr($price_range['max']); ?>"
+					value="<?php echo esc_attr($price_range['max']); ?>"
+				>
 			</div>
 		<?php endif; ?>
 
@@ -144,7 +136,6 @@ $default_sort = $filter_options['default_sort'] ?? get_option('pwm_default_sort'
 		<?php endif; ?>
 
 		<div class="filter-group filter-group-reset" data-control="pwm-inline-reset-wrap" id="<?php echo esc_attr($instance); ?>-pwm-inline-reset-wrap" style="display: none;">
-			<span class="filter-label filter-label-reset"><?php _e('Actions', 'personal-wishlist-manager'); ?></span>
 			<button type="button" class="filter-clear-btn pwm-clear-filters-trigger">
 				<?php _e('Reset', 'personal-wishlist-manager'); ?>
 			</button>

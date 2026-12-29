@@ -171,19 +171,33 @@
 	backdrop-filter: blur(8px);
 	border: 1px solid var(--pwm-border);
 	border-radius: 0;
-	padding: 18px 20px 20px;
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-	gap: 16px;
-	align-items: end;
+	padding: 12px;
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
+	overflow-x: auto;
 	box-shadow: var(--pwm-shadow);
 }
 
-.filter-group {
+.wishlist-filters .filter-group {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 6px;
+	flex: 1 0 140px;
 	min-width: 0;
+}
+
+.wishlist-filters .filter-group-search {
+	flex: 2 0 92px;
+}
+
+.wishlist-filters .filter-group-price {
+	flex: 0.5 0 70px;
+}
+
+.wishlist-filters .filter-group-reset,
+.wishlist-filters .pwm-mobile-filter-actions {
+	flex: none;
 }
 
 .filter-label {
@@ -242,18 +256,10 @@
 	padding-right: 36px !important;
 }
 
-.filter-group-reset {
-	min-width: 112px;
-}
-
-.filter-label-reset {
-	visibility: hidden;
-}
-
 .personal-wishlist-container .filter-group-reset .filter-clear-btn,
 .personal-wishlist-container .filter-group-reset button.filter-clear-btn {
-	min-height: 42px !important;
-	padding: 0 14px !important;
+	min-height: 45px !important;
+	padding: 0 12px !important;
 	border-radius: 0 !important;
 }
 
@@ -368,27 +374,6 @@
 	color: var(--pwm-accent);
 }
 
-.filter-group-price .price-inputs {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.price-input-wrapper {
-	min-width: 0;
-	position: relative;
-	flex: 1;
-}
-
-.price-input-label {
-	display: block;
-	margin: 0 0 4px 0;
-	font-size: 12px;
-	font-weight: 600;
-	color: #6b7280;
-	line-height: 1.2;
-}
-
 .price-input {
 	padding-left: 12px;
 	-moz-appearance: textfield;
@@ -399,12 +384,6 @@
 .price-input::-webkit-inner-spin-button {
 	-webkit-appearance: none;
 	margin: 0;
-}
-
-.price-separator {
-	color: #9ca3af;
-	font-weight: 500;
-	flex-shrink: 0;
 }
 
 .personal-wishlist-container .filter-clear-btn,
@@ -839,28 +818,23 @@
    RESPONSIVE DESIGN
    =================================== */
 
-/* Use the space the theme gives the wishlist, including in narrow columns. */
-@media (min-width: 769px) {
-	@container pwm-filters (min-width: 498px) and (width < 1018px) {
-		.wishlist-filters {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
+/* Keep the controls in one row and scroll only the bar on small screens. */
+@container pwm-filters (min-width: 840px) {
+	.wishlist-filters {
+		gap: 16px;
+		padding: 16px 20px;
+	}
+}
 
-		.filter-group-reset {
-			grid-column: 1 / -1;
-			justify-self: end;
-		}
-
-		.filter-label-reset {
-			display: none;
-		}
+@container pwm-filters (max-width: 839px) {
+	.personal-wishlist-container input.filter-input,
+	.personal-wishlist-container select.filter-select {
+		padding-inline: 8px !important;
 	}
 
-	/* Four inputs, Reset, gaps, padding and borders fit on one row. */
-	@container pwm-filters (min-width: 1018px) {
-		.wishlist-filters {
-			grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1.15fr) minmax(180px, 1.15fr) minmax(220px, 1.2fr) auto;
-		}
+	.personal-wishlist-container select.filter-select {
+		padding-right: 26px !important;
+		background-position: right 8px center !important;
 	}
 }
 
@@ -894,9 +868,6 @@
 	}
 
 	.wishlist-filters {
-		grid-template-columns: 1fr;
-		padding: 12px;
-		gap: 10px;
 		margin-top: 8px;
 		border-radius: 10px;
 	}
@@ -904,10 +875,6 @@
 	.wishlist-results-header {
 		flex-direction: column;
 		align-items: flex-start;
-	}
-
-	.filter-group {
-		gap: 5px;
 	}
 
 	.filter-label {
@@ -923,38 +890,6 @@
 		padding-top: 10px !important;
 		padding-bottom: 10px !important;
 		font-size: 16px !important;
-	}
-
-	.personal-wishlist-container .filter-group-price .price-input {
-		font-size: 18px !important;
-		font-weight: 600 !important;
-		padding-left: 12px !important;
-	}
-
-	.filter-group-price .price-inputs {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 8px;
-	}
-
-	.filter-group-price .price-input-wrapper {
-		width: 100%;
-	}
-
-	.filter-group-reset {
-		min-width: 0;
-	}
-
-	.filter-label-reset {
-		display: none;
-	}
-
-	.price-separator {
-		display: none;
-	}
-
-	.filter-group-actions {
-		order: 999;
 	}
 
 	.pwm-mobile-filter-actions {
