@@ -386,6 +386,15 @@ class PWM_Database {
 			ORDER BY category ASC"
 		);
 
+		$names = array_map('strtolower', wp_list_pluck($results, 'category'));
+		foreach (get_option('pwm_saved_categories', array()) as $name) {
+			if (!in_array(strtolower($name), $names, true)) {
+				$results[] = (object) array('category' => $name, 'count' => 0);
+			}
+		}
+		usort($results, static function ($left, $right) {
+			return strcasecmp($left->category, $right->category);
+		});
 		return $results;
 	}
 

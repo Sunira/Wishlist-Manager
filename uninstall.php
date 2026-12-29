@@ -21,6 +21,7 @@ if ($delete_data) {
 	$wpdb->query("DROP TABLE IF EXISTS $table_name");
 
 	// Delete all plugin options
+	delete_option('pwm_saved_categories');
 	delete_option('pwm_default_columns');
 	delete_option('pwm_items_per_page');
 	delete_option('pwm_default_sort');

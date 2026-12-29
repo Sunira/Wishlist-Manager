@@ -189,6 +189,27 @@ class PWM_Admin {
 			return;
 		}
 
+		// Categories created before their first item need independent storage.
+		if (isset($_POST['add_category'], $_POST['pwm_category_nonce'])) {
+			check_admin_referer('pwm_add_category', 'pwm_category_nonce');
+			$name = sanitize_text_field(wp_unslash($_POST['category_name'] ?? ''));
+			$names = array_map('strtolower', wp_list_pluck(pwm_get_categories(), 'category'));
+			if (empty($name) || $name === '__new__' || count(preg_split('//u', $name, -1, PREG_SPLIT_NO_EMPTY)) > 100) {
+				pwm_admin_notice(__('Enter a valid category of up to 100 characters.', 'personal-wishlist-manager'), 'error');
+			} elseif (in_array(strtolower($name), $names, true)) {
+				pwm_admin_notice(__('That category already exists.', 'personal-wishlist-manager'), 'error');
+			} else {
+				$saved = get_option('pwm_saved_categories', array());
+				$saved[] = $name;
+				if (update_option('pwm_saved_categories', $saved, false)) {
+					pwm_admin_notice(__('Category added.', 'personal-wishlist-manager'), 'success');
+				} else {
+					pwm_admin_notice(__('Could not save the category.', 'personal-wishlist-manager'), 'error');
+				}
+			}
+			return;
+		}
+
 		// Handle save/update item action
 		if (isset($_POST['pwm_save_item'])) {
 			// Verify nonce

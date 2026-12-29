@@ -174,6 +174,7 @@ class PWM_Items_List_Table extends WP_List_Table {
 		// Build query args
 		$args = array(
 			'search' => $search,
+			'category' => sanitize_text_field(wp_unslash($_GET['category'] ?? '')),
 			'orderby' => $orderby,
 			'order' => $order,
 			'limit' => $per_page,
@@ -182,7 +183,7 @@ class PWM_Items_List_Table extends WP_List_Table {
 
 		// Get items
 		$items = $db->get_items($args);
-		$total_items = $db->get_items_count(array('search' => $search));
+		$total_items = $db->get_items_count($args);
 
 		// Set pagination
 		$this->set_pagination_args(array(
