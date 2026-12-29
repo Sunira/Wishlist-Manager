@@ -117,27 +117,29 @@ function pwm_get_categories() {
 }
 
 /**
- * Get WordPress post category names for select controls.
+ * Get wishlist category names for select controls.
  *
  * @return array
  */
-function pwm_get_wordpress_category_names() {
-	$terms = get_terms(
-		array(
-			'taxonomy' => 'category',
-			'hide_empty' => false,
-			'orderby' => 'name',
-			'order' => 'ASC',
-			'fields' => 'names',
-		)
-	);
+function pwm_get_wishlist_category_names() {
+	$categories = pwm_get_categories();
+	$names = array();
 
-	if (is_wp_error($terms) || !is_array($terms)) {
-		return array();
+	if (empty($categories) || !is_array($categories)) {
+		return $names;
 	}
 
-	$names = array_map('sanitize_text_field', $terms);
-	$names = array_filter($names);
+	foreach ($categories as $category) {
+		if (!isset($category->category)) {
+			continue;
+		}
+
+		$name = sanitize_text_field($category->category);
+		if ($name !== '') {
+			$names[] = $name;
+		}
+	}
+
 	$names = array_values(array_unique($names));
 
 	return $names;

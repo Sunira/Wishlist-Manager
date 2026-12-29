@@ -270,9 +270,9 @@ class PWM_Ajax {
 			}
 
 			$errors = array();
-			$allowed_categories = pwm_get_wordpress_category_names();
+			$allowed_categories = pwm_get_wishlist_category_names();
 			if (!empty($allowed_categories) && !in_array($item_data['category'], $allowed_categories, true)) {
-				$errors[] = __('Please choose a valid WordPress category.', 'personal-wishlist-manager');
+				$errors[] = __('Please choose a valid wishlist category.', 'personal-wishlist-manager');
 			}
 
 			if (
@@ -375,9 +375,9 @@ class PWM_Ajax {
 			)
 		);
 
-		$wp_categories = pwm_get_wordpress_category_names();
-		if (!empty($wp_categories)) {
-			$form_data['category'] = $wp_categories[0];
+		$wishlist_categories = pwm_get_wishlist_category_names();
+		if (!empty($wishlist_categories)) {
+			$form_data['category'] = $wishlist_categories[0];
 		} else {
 			$form_data['category'] = __('Uncategorized', 'personal-wishlist-manager');
 		}
@@ -394,7 +394,7 @@ class PWM_Ajax {
 	 */
 	private function render_quick_add_form($token, $data, $errors = array()) {
 		$form_action = admin_url('admin-post.php');
-		$wp_categories = pwm_get_wordpress_category_names();
+		$wishlist_categories = pwm_get_wishlist_category_names();
 		$selected_image = isset($data['image_url']) ? esc_url_raw($data['image_url']) : '';
 		$image_candidates = $this->sanitize_image_candidates(
 			isset($data['image_candidates']) ? $data['image_candidates'] : array()
@@ -461,10 +461,10 @@ class PWM_Ajax {
 					<div class="pwm-row">
 						<label for="pwm-qa-category"><?php esc_html_e('Category', 'personal-wishlist-manager'); ?></label>
 						<select id="pwm-qa-category" name="category" required>
-							<?php if (empty($wp_categories)) : ?>
+							<?php if (empty($wishlist_categories)) : ?>
 								<option value="<?php echo esc_attr($data['category']); ?>"><?php echo esc_html($data['category']); ?></option>
 							<?php else : ?>
-								<?php foreach ($wp_categories as $category_name) : ?>
+								<?php foreach ($wishlist_categories as $category_name) : ?>
 									<option value="<?php echo esc_attr($category_name); ?>" <?php selected($data['category'], $category_name); ?>>
 										<?php echo esc_html($category_name); ?>
 									</option>
