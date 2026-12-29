@@ -69,7 +69,8 @@ class PWM_Shortcode {
 		$columns = max(1, min(4, $columns)); // Ensure 1-4 range
 
 		$category = sanitize_text_field($atts['category']);
-		$shortcode_categories = is_array($atts['categories']) ? array_map('sanitize_text_field', $atts['categories']) : array();
+		$categories = is_array($atts['categories']) ? $atts['categories'] : explode(',', $atts['categories']);
+		$shortcode_categories = array_values(array_filter(array_map('sanitize_text_field', $categories), 'strlen'));
 		$sort = sanitize_text_field($atts['sort']);
 		if (!isset(pwm_get_sort_options()[$sort])) {
 			$sort = 'date_desc';
