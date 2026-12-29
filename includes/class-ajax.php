@@ -269,17 +269,16 @@ class PWM_Ajax {
 				);
 			}
 
-			$errors = array();
+			$errors = pwm_validate_item_data($item_data);
+			$attachment_id = 0;
 			$allowed_categories = pwm_get_wishlist_category_names();
 			if (!empty($allowed_categories) && !in_array($item_data['category'], $allowed_categories, true)) {
 				$errors[] = __('Please choose a valid wishlist category.', 'personal-wishlist-manager');
 			}
 
-			if (
-				!empty($item_data['image_url']) &&
-				!$this->is_local_media_url($item_data['image_url'])
-			) {
-				$sideload_result = $this->sideload_quick_add_image($item_data['image_url'], $item_data['title']);
+			$placeholder = PWM_PLUGIN_URL . 'public/images/quick-add-placeholder.svg';
+			if (!$errors && $placeholder !== $item_data['image_url'] && !$this->is_local_media_url($item_data['image_url'])) {
+				$sideload_result = $this->sideload_quick_add_image($item_data['image_url'], $item_data['title'], $owner);
 
 				if (is_wp_error($sideload_result)) {
 					$errors[] = sprintf(
@@ -288,11 +287,15 @@ class PWM_Ajax {
 						$sideload_result->get_error_message()
 					);
 				} else {
-					$item_data['image_url'] = $sideload_result;
+					$attachment_id = $sideload_result;
+					$item_data['image_url'] = wp_get_attachment_url($attachment_id);
+					if (!$item_data['image_url']) {
+						wp_delete_attachment($attachment_id, true);
+						$errors[] = __('Unable to resolve the imported image.', 'personal-wishlist-manager');
+					}
 				}
 			}
 
-			$errors = array_merge($errors, pwm_validate_item_data($item_data));
 			if (!empty($errors)) {
 				$item_data['image_candidates'] = $image_candidates;
 				$this->render_quick_add_form($token, $item_data, $errors);
@@ -303,6 +306,9 @@ class PWM_Ajax {
 			$item_id = $db->insert_item($item_data);
 
 			if (!$item_id) {
+				if ($attachment_id) {
+					wp_delete_attachment($attachment_id, true);
+				}
 				wp_die(__('Unable to save wishlist item.', 'personal-wishlist-manager'), 500);
 			}
 
@@ -635,52 +641,54 @@ class PWM_Ajax {
 			return false;
 		}
 
-		return strpos($url, $uploads['baseurl']) === 0;
+		return strpos($url, trailingslashit($uploads['baseurl'])) === 0
+			&& wp_attachment_is_image(attachment_url_to_postid($url));
 	}
 
-	/**
-	 * Download a remote image and save it to the WordPress Media Library.
-	 *
-	 * @param string $image_url Remote image URL.
-	 * @param string $title     Optional title for attachment context.
-	 * @return string|WP_Error Local media URL on success.
-	 */
-	private function sideload_quick_add_image($image_url, $title = '') {
-		if (!filter_var($image_url, FILTER_VALIDATE_URL)) {
-			return new WP_Error('pwm_invalid_image_url', __('Invalid image URL.', 'personal-wishlist-manager'));
+	/** Download only bounded raster images. The caller owns the new attachment. */
+	private function sideload_quick_add_image($image_url, $title, $owner) {
+		if (!user_can($owner, 'upload_files')) {
+			return new WP_Error('upload_permission', __('Image uploads are not allowed for this account.', 'personal-wishlist-manager'));
 		}
-
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$temp_file = download_url($image_url, 20);
-		if (is_wp_error($temp_file)) {
-			return $temp_file;
+		$limit = min(5 * MB_IN_BYTES, wp_max_upload_size());
+		$tmp = wp_tempnam('wishlist-image');
+		$failed = new WP_Error('download', __('The image could not be downloaded.', 'personal-wishlist-manager'));
+		if (!$tmp) {
+			return $failed;
 		}
-
-		$path = wp_parse_url($image_url, PHP_URL_PATH);
-		$filename = wp_basename($path);
-		if (empty($filename) || strpos($filename, '.') === false) {
-			$filename = 'quick-add-image.jpg';
+		try {
+			$response = wp_safe_remote_get($image_url, array(
+				'timeout' => 15,
+				'redirection' => 3,
+				'stream' => true,
+				'filename' => $tmp,
+				'limit_response_size' => $limit + 1,
+			));
+			if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+				return $failed;
+			}
+			clearstatcache(true, $tmp);
+			if (!filesize($tmp) || filesize($tmp) > $limit) {
+				return new WP_Error('size', sprintf(__('Choose an image up to %s.', 'personal-wishlist-manager'), size_format($limit)));
+			}
+			$types = array('image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif');
+			$size = wp_getimagesize($tmp);
+			if (!$size || !isset($types[$size['mime']]) || max($size[0], $size[1]) > 8192 || $size[0] * $size[1] > 24000000) {
+				return new WP_Error('image', __('Use a JPEG, PNG, WebP or GIF up to 24 megapixels and 8192 pixels per side.', 'personal-wishlist-manager'));
+			}
+			$file = array(
+				'name' => sanitize_file_name('wishlist-' . wp_generate_password(10, false, false) . '.' . $types[$size['mime']]),
+				'tmp_name' => $tmp,
+			);
+			return media_handle_sideload($file, 0, $title, array('post_author' => $owner));
+		} finally {
+			if (is_file($tmp)) {
+				wp_delete_file($tmp);
+			}
 		}
-
-		$file_array = array(
-			'name' => sanitize_file_name($filename),
-			'tmp_name' => $temp_file,
-		);
-
-		$attachment_id = media_handle_sideload($file_array, 0, $title);
-		if (is_wp_error($attachment_id)) {
-			@unlink($temp_file);
-			return $attachment_id;
-		}
-
-		$attachment_url = wp_get_attachment_url($attachment_id);
-		if (empty($attachment_url)) {
-			return new WP_Error('pwm_attachment_url_missing', __('Could not resolve uploaded image URL.', 'personal-wishlist-manager'));
-		}
-
-		return $attachment_url;
 	}
 }
