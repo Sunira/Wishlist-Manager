@@ -47,33 +47,32 @@ class PWM_Database {
 	private function __construct() {
 		global $wpdb;
 		$this->table_name = $wpdb->prefix . 'wishlist_items';
-		$this->maybe_migrate_schema();
 	}
 
-	/**
-	 * Remove legacy schema columns no longer used by the plugin.
-	 */
-	private function maybe_migrate_schema() {
-		global $wpdb;
+	const SCHEMA_VERSION = 1;
+	const ITEM_FIELDS = 'id, title, category, image_url, product_url, price, reason, created_at, updated_at, user_id';
 
-		$table_exists = $wpdb->get_var(
-			$wpdb->prepare('SHOW TABLES LIKE %s', $this->table_name)
-		);
-
-		if ($table_exists !== $this->table_name) {
+	/** Run once on upgrade. Preserve obsolete columns instead of dropping user data. */
+	public function maybe_migrate_schema() {
+		if ((int) get_option('pwm_schema_version', 0) >= self::SCHEMA_VERSION) {
 			return;
 		}
 
-		$has_tags_column = $wpdb->get_var(
-			$wpdb->prepare(
-				"SHOW COLUMNS FROM {$this->table_name} LIKE %s",
-				'tags'
-			)
-		);
-
-		if (!empty($has_tags_column)) {
-			$wpdb->query("ALTER TABLE {$this->table_name} DROP COLUMN tags");
+		if (!$this->has_required_columns()) {
+			self::create_table();
+			if (!$this->has_required_columns()) {
+				return; // Allow a later request to retry a failed installation.
+			}
 		}
+		update_option('pwm_schema_version', self::SCHEMA_VERSION);
+	}
+
+	private function has_required_columns() {
+		global $wpdb;
+		$previous = $wpdb->suppress_errors();
+		$result = $wpdb->query('SELECT ' . self::ITEM_FIELDS . " FROM {$this->table_name} LIMIT 0");
+		$wpdb->suppress_errors($previous);
+		return false !== $result;
 	}
 
 	/**
@@ -203,7 +202,7 @@ class PWM_Database {
 
 		return $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$this->table_name} WHERE id = %d",
+				'SELECT ' . self::ITEM_FIELDS . " FROM {$this->table_name} WHERE id = %d",
 				$item_id
 			)
 		);
@@ -282,7 +281,7 @@ class PWM_Database {
 		$order = strtoupper($args['order']) === 'ASC' ? 'ASC' : 'DESC';
 
 		// Build query
-		$sql = "SELECT * FROM {$this->table_name} WHERE $where_sql ORDER BY $orderby $order";
+		$sql = 'SELECT ' . self::ITEM_FIELDS . " FROM {$this->table_name} WHERE $where_sql ORDER BY $orderby $order";
 
 		// Add LIMIT
 		if ($args['limit'] > 0) {

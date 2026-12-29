@@ -78,6 +78,7 @@ class Personal_Wishlist_Manager {
 		register_deactivation_hook(__FILE__, array($this, 'deactivate'));
 
 		add_action('plugins_loaded', array($this, 'init'));
+		add_action('init', array($this, 'load_translations'), 0);
 	}
 
 	/**
@@ -85,7 +86,7 @@ class Personal_Wishlist_Manager {
 	 */
 	public function init() {
 		// Initialize database
-		PWM_Database::get_instance();
+		PWM_Database::get_instance()->maybe_migrate_schema();
 
 		// Initialize admin
 		if (is_admin()) {
@@ -104,7 +105,9 @@ class Personal_Wishlist_Manager {
 		// Initialize Gutenberg blocks
 		PWM_Blocks::get_instance();
 
-		// Load text domain
+	}
+
+	public function load_translations() {
 		load_plugin_textdomain('personal-wishlist-manager', false, dirname(PWM_PLUGIN_BASENAME) . '/languages');
 	}
 
@@ -113,7 +116,7 @@ class Personal_Wishlist_Manager {
 	 */
 	public function activate() {
 		// Create database table
-		PWM_Database::create_table();
+		PWM_Database::get_instance()->maybe_migrate_schema();
 
 		// Set default options
 		$defaults = array(
@@ -147,8 +150,6 @@ class Personal_Wishlist_Manager {
 		// Set transient for welcome notice
 		set_transient('pwm_activation_notice', true, 60);
 
-		// Flush rewrite rules
-		flush_rewrite_rules();
 	}
 
 	/**
@@ -158,8 +159,6 @@ class Personal_Wishlist_Manager {
 		// Clear transients
 		delete_transient('pwm_activation_notice');
 
-		// Flush rewrite rules
-		flush_rewrite_rules();
 	}
 }
 
