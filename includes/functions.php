@@ -77,29 +77,29 @@ function pwm_sanitize_item_data($data) {
 function pwm_validate_item_data($data) {
 	$errors = array();
 
-	if (empty($data['title'])) {
-		$errors[] = __('Title is required', 'personal-wishlist-manager');
+	if (empty($data['title']) || preg_match('/^.{256}/us', $data['title'])) {
+		$errors[] = __('Enter a title of up to 255 characters', 'personal-wishlist-manager');
 	}
 
-	if (empty($data['category'])) {
-		$errors[] = __('Category is required', 'personal-wishlist-manager');
+	if (empty($data['category']) || preg_match('/^.{101}/us', $data['category'])) {
+		$errors[] = __('Enter a category of up to 100 characters', 'personal-wishlist-manager');
 	} elseif ($data['category'] === '__new__') {
 		$errors[] = __('Please enter a category name or select an existing category', 'personal-wishlist-manager');
 	}
 
 	if (empty($data['image_url'])) {
 		$errors[] = __('Image URL is required', 'personal-wishlist-manager');
-	} elseif (!filter_var($data['image_url'], FILTER_VALIDATE_URL)) {
+	} elseif (!pwm_is_web_url($data['image_url'])) {
 		$errors[] = __('Invalid image URL', 'personal-wishlist-manager');
 	}
 
 	if (empty($data['product_url'])) {
 		$errors[] = __('Product URL is required', 'personal-wishlist-manager');
-	} elseif (!filter_var($data['product_url'], FILTER_VALIDATE_URL)) {
+	} elseif (!pwm_is_web_url($data['product_url'])) {
 		$errors[] = __('Invalid product URL', 'personal-wishlist-manager');
 	}
 
-	if (empty($data['price']) || floatval($data['price']) <= 0) {
+	if (empty($data['price']) || !is_scalar($data['price']) || !preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D', (string) $data['price']) || (float) $data['price'] <= 0) {
 		$errors[] = __('Valid price is required', 'personal-wishlist-manager');
 	}
 
@@ -271,4 +271,11 @@ function pwm_get_quick_add_bookmarklet() {
 	$script = "(function(){function getPrice(){var m=document.querySelector('meta[property=\"product:price:amount\"],meta[property=\"og:price:amount\"],meta[name=\"price\"],meta[itemprop=\"price\"]');if(m&&m.content){return m.content;}var t=document.body?document.body.innerText:'';var r=t.match(/(?:\\$|USD)\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d{1,2})?)(?![\\d,]|\\.\\d)/i);return r?r[1].replace(/,/g,''):'';}function addImage(list,url){if(!url||typeof url!=='string'){return;}var clean=url.trim();if(!/^https?:\\/\\//i.test(clean)){return;}if(list.indexOf(clean)===-1){list.push(clean);}}var images=[];var meta=document.querySelector('meta[property=\"og:image\"],meta[name=\"twitter:image\"],meta[property=\"twitter:image\"],link[rel=\"image_src\"]');if(meta){addImage(images,meta.content||meta.href||'');}var all=document.images||[];for(var i=0;i<all.length&&images.length<8;i++){var img=all[i];if(!img){continue;}var src=img.currentSrc||img.src||'';if(!src){continue;}if((img.naturalWidth||0)<220||(img.naturalHeight||0)<220){continue;}addImage(images,src);}var d={title:document.title||'',product_url:location.href||'',image_url:images[0]||'',image_candidates:images,price:getPrice()};var u=BASE_URL+'&data='+encodeURIComponent(JSON.stringify(d));window.open(u,'_blank','noopener');})();";
 
 	return 'javascript:' . str_replace('BASE_URL', $base_url_js, $script);
+}
+
+/** Accept absolute product and image URLs without embedded credentials. */
+function pwm_is_web_url($url) {
+	return is_string($url) && filter_var($url, FILTER_VALIDATE_URL)
+		&& in_array(strtolower((string) wp_parse_url($url, PHP_URL_SCHEME)), array('http', 'https'), true)
+		&& null === wp_parse_url($url, PHP_URL_USER);
 }

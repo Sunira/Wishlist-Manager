@@ -244,12 +244,17 @@ class PWM_Ajax {
 				wp_die(__('Security check failed.', 'personal-wishlist-manager'), 403);
 			}
 
+			foreach (array('title', 'category', 'price', 'reason', 'image_url', 'product_url') as $key) {
+				if (isset($_POST[$key]) && !is_scalar($_POST[$key])) {
+					wp_die(__('Invalid Quick Add fields.', 'personal-wishlist-manager'), 400);
+				}
+			}
 			$item_data = array(
 				'title' => isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '',
 				'category' => isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '',
 				'image_url' => isset($_POST['image_url']) ? esc_url_raw(wp_unslash($_POST['image_url'])) : '',
 				'product_url' => isset($_POST['product_url']) ? esc_url_raw(wp_unslash($_POST['product_url'])) : '',
-				'price' => isset($_POST['price']) ? (float) wp_unslash($_POST['price']) : 0,
+				'price' => isset($_POST['price']) ? wp_unslash($_POST['price']) : 0,
 				'reason' => isset($_POST['reason']) ? wp_kses_post(wp_unslash($_POST['reason'])) : '',
 				'user_id' => $owner
 			);
@@ -328,17 +333,22 @@ class PWM_Ajax {
 		}
 
 		$raw_data = isset($_GET['data']) ? wp_unslash($_GET['data']) : '';
-		if (empty($raw_data)) {
+		if (!is_string($raw_data) || !$raw_data || strlen($raw_data) > 65536) {
 			wp_die(__('Missing quick add payload.', 'personal-wishlist-manager'), 400);
 		}
 
-		$decoded_data = json_decode(rawurldecode($raw_data), true);
+		$decoded_data = json_decode($raw_data, true, 8);
 		if (!is_array($decoded_data)) {
 			wp_die(__('Invalid quick add payload.', 'personal-wishlist-manager'), 400);
 		}
 
+		foreach (array('product_url', 'image_url', 'title', 'price') as $key) {
+			if (isset($decoded_data[$key]) && !is_scalar($decoded_data[$key])) {
+				wp_die(__('Invalid Quick Add payload.', 'personal-wishlist-manager'), 400);
+			}
+		}
 		$product_url = isset($decoded_data['product_url']) ? esc_url_raw($decoded_data['product_url']) : '';
-		if (empty($product_url)) {
+		if (!pwm_is_web_url($product_url)) {
 			wp_die(__('Product URL is required for quick add.', 'personal-wishlist-manager'), 400);
 		}
 
@@ -352,7 +362,7 @@ class PWM_Ajax {
 			isset($decoded_data['image_candidates']) ? $decoded_data['image_candidates'] : array()
 		);
 		$image_url = isset($decoded_data['image_url']) ? esc_url_raw($decoded_data['image_url']) : '';
-		if (empty($image_url)) {
+		if (!pwm_is_web_url($image_url)) {
 			$image_url = !empty($image_candidates) ? $image_candidates[0] : PWM_PLUGIN_URL . 'public/images/quick-add-placeholder.svg';
 		}
 		if (!empty($image_url) && !in_array($image_url, $image_candidates, true)) {
@@ -458,7 +468,7 @@ class PWM_Ajax {
 					<input type="hidden" name="action" value="pwm_quick_add">
 					<input type="hidden" name="token" value="<?php echo esc_attr($token); ?>">
 					<input type="hidden" name="image_candidates" value="<?php echo esc_attr(wp_json_encode($image_candidates)); ?>">
-					<?php wp_nonce_field('pwm_quick_add_submit', 'pwm_quick_add_nonce'); ?>
+					<?php wp_nonce_field('pwm_quick_add_submit', 'pwm_quick_add_nonce', false); ?>
 
 					<div class="pwm-row">
 						<label for="pwm-qa-title"><?php esc_html_e('Title', 'personal-wishlist-manager'); ?></label>
@@ -609,11 +619,11 @@ class PWM_Ajax {
 
 		$clean = array();
 		foreach ($candidates as $candidate) {
-			$url = esc_url_raw((string) $candidate);
+			$url = is_string($candidate) ? esc_url_raw($candidate) : '';
 			if (empty($url)) {
 				continue;
 			}
-			if (!filter_var($url, FILTER_VALIDATE_URL)) {
+			if (!pwm_is_web_url($url)) {
 				continue;
 			}
 			if (in_array($url, $clean, true)) {

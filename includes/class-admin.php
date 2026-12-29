@@ -250,12 +250,16 @@ class PWM_Admin {
 				'reason' => isset($_POST['reason']) ? $_POST['reason'] : ''
 			));
 
-			// Validate data
+			if (count(array_filter($data, 'is_scalar')) !== count($data)) {
+				wp_die(__('Invalid wishlist fields.', 'personal-wishlist-manager'), 400);
+			}
+			$price = $data['price'];
+			$data = pwm_sanitize_item_data($data);
+			$data['price'] = $price;
 			$errors = pwm_validate_item_data($data);
 
 			if (empty($errors)) {
-				// Sanitize data
-				$data = pwm_sanitize_item_data($data);
+				$data['price'] = (float) $price;
 
 				// Apply filter
 				$data = apply_filters('pwm_item_data', $data);
