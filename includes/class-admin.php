@@ -195,6 +195,19 @@ class PWM_Admin {
 			return;
 		}
 
+		if (isset($_POST['pwm_rename_category']) && 'wishlist-categories' === ($_GET['page'] ?? '')) {
+			$old = sanitize_text_field(wp_unslash($_POST['pwm_original_category'] ?? ''));
+			check_admin_referer('pwm_rename_category_' . $old, 'pwm_category_nonce');
+			$new = sanitize_text_field(wp_unslash($_POST['category_name'] ?? ''));
+			$result = PWM_Database::get_instance()->rename_category($old, $new);
+			if (is_wp_error($result)) {
+				pwm_admin_notice($result->get_error_message(), 'error');
+				return;
+			}
+			wp_safe_redirect(pwm_get_admin_url('wishlist-categories', array('pwm_renamed' => $result)));
+			exit;
+		}
+
 		// Categories created before their first item need independent storage.
 		if (isset($_POST['add_category'], $_POST['pwm_category_nonce'])) {
 			check_admin_referer('pwm_add_category', 'pwm_category_nonce');

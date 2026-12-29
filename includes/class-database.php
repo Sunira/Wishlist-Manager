@@ -399,6 +399,65 @@ class PWM_Database {
 	}
 
 	/**
+	 * Rename a category across all owners and its optional saved entry.
+	 *
+	 * @return int|WP_Error Number of updated items, including zero for an empty category.
+	 */
+	public function rename_category($old, $new) {
+		global $wpdb;
+
+		if (empty($new) || '__new__' === $new || preg_match('/^.{101}/us', $new)) {
+			return new WP_Error('invalid_name', __('Enter a valid category of up to 100 characters.', 'personal-wishlist-manager'));
+		}
+
+		$names = wp_list_pluck($this->get_categories(), 'category');
+		if (!in_array($old, $names, true)) {
+			return new WP_Error('missing_category', __('This category has changed. Refresh the page and try again.', 'personal-wishlist-manager'));
+		}
+		if ($old === $new) {
+			return new WP_Error('unchanged', __('Enter a different category name.', 'personal-wishlist-manager'));
+		}
+		foreach ($names as $name) {
+			if ($name !== $old && 0 === strcasecmp($name, $new)) {
+				return new WP_Error('duplicate', __('That category already exists.', 'personal-wishlist-manager'));
+			}
+		}
+
+		$saved = get_option('pwm_saved_categories', array());
+		$updated = $saved;
+		foreach ($saved as $index => $name) {
+			if (0 === strcasecmp($name, $old)) {
+				$updated[$index] = $new;
+			}
+		}
+
+		$failed = new WP_Error('rename_failed', __('Could not rename the category. Please refresh and try again.', 'personal-wishlist-manager'));
+		if (false === $wpdb->query('START TRANSACTION')) {
+			return $failed;
+		}
+
+		// Also check for equivalent names under the database column's collation.
+		$conflict = $wpdb->get_var($wpdb->prepare(
+			"SELECT id FROM {$this->table_name} WHERE category = %s AND category <> %s LIMIT 1",
+			$new, $old
+		));
+		if ($conflict || $wpdb->last_error) {
+			$wpdb->query('ROLLBACK');
+			return $conflict ? new WP_Error('duplicate', __('That category already exists.', 'personal-wishlist-manager')) : $failed;
+		}
+
+		$count = $wpdb->update($this->table_name, array('category' => $new), array('category' => $old), array('%s'), array('%s'));
+		if (false === $count || (0 === $count && $saved === $updated)
+			|| ($saved !== $updated && !update_option('pwm_saved_categories', $updated, false))
+			|| false === $wpdb->query('COMMIT')) {
+			$wpdb->query('ROLLBACK');
+			wp_cache_delete('pwm_saved_categories', 'options');
+			return $failed;
+		}
+		return $count;
+	}
+
+	/**
 	 * Get price range
 	 *
 	 * @return array Array with min and max prices
